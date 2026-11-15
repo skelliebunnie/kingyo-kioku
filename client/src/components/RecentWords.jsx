@@ -44,7 +44,6 @@ export default function RecentWords({ entries, open, onToggle, onClose }) {
       document.removeEventListener("pointerdown", onPointer);
     };
   }, [openEntry, onClose]);
-  console.log(openEntry);
 
   return (
     <div className="recent-wrap" ref={wrapRef}>
