@@ -16,10 +16,10 @@ export default function AnswerDetails({ entry }) {
         <span>{entry.surface}</span> <span>{entry.correct ? "Correct" : "Incorrect"}</span>
       </p>
       <div className="info">
-        {!entry.correct && entry.guess !== GIVE_UP && (
+        {!entry.correct && (
           <>
             <p className={entry.correct ? "correct-guess" : "wrong-guess"}>
-              <strong>Guess:</strong> <span lang="ja">{entry.guess}</span>
+              <strong>Guess:</strong> <span lang="ja">{entry.guess === GIVE_UP ? "n/a" : entry.guess}</span>
             </p>
             <p>
               <strong>Reading:</strong> <span lang="ja">{entry.reading}</span>
