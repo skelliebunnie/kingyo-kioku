@@ -1,0 +1,32 @@
+/* src/components/LevelLegend.css */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend__swatch {
+  box-sizing: border-box;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+}
+
+/* Unseen has no color, so its swatch is the same dashed outline the grid cells get. */
+.legend__swatch[data-level="0"] {
+  border: 1px dashed rgba(128, 128, 128, 0.8);
+}
+
+.legend__count {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}

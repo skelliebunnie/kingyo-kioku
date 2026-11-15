@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Navigate, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { errorMessage } from "../api/client";
-import "../styles/auth.css";
+import "../styles/pages/AuthPage.css";
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
 

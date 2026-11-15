@@ -4,7 +4,7 @@
 import { GIVE_UP } from "../lib/guess";
 // import { levelName } from "../lib/levels";
 import SentenceCard from "./SentenceCard";
-import "../styles/AnswerDetails.css";
+import "../styles/components/AnswerDetails.css";
 
 export default function AnswerDetails({ entry }) {
   // const moved = entry.level - entry.levelBefore;
@@ -13,16 +13,16 @@ export default function AnswerDetails({ entry }) {
   return (
     <div className="answer">
       <p className={`answer__verdict ${entry.correct ? "is-correct" : "is-wrong"}`}>
-        {entry.surface} {entry.correct ? "Correct" : "Incorrect"}
+        <span>{entry.surface}</span> <span>{entry.correct ? "Correct" : "Incorrect"}</span>
       </p>
       <div className="info">
         {!entry.correct && entry.guess !== GIVE_UP && (
           <>
             <p className={entry.correct ? "correct-guess" : "wrong-guess"}>
-              Guess: <span lang="ja">{entry.guess}</span>
+              <strong>Guess:</strong> <span lang="ja">{entry.guess}</span>
             </p>
             <p>
-              Reading: <strong lang="ja">{entry.reading}</strong>
+              <strong>Reading:</strong> <span lang="ja">{entry.reading}</span>
             </p>
           </>
         )}

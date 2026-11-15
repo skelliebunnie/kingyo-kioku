@@ -55,7 +55,8 @@ router.get(
   })
 );
 
-// Words in one set with this user's level for each. ?level=0-4|unseen  ?page=1  ?pageSize=50
+// Words in one set with this user's level for each. ?level=0-4|unseen  ?page=1  ?pageSize=50 (max 5000,
+// enough for a whole set at once, which is what the progress grid asks for)
 router.get(
   '/sets/:setId/words',
   asyncHandler(async (req, res) => {
@@ -63,7 +64,7 @@ router.get(
     const set = await assertSetVisible(setId, req.userId);
 
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize, 10) || 50));
+    const pageSize = Math.min(5000, Math.max(1, parseInt(req.query.pageSize, 10) || 50));
 
     let filter = '';
     const { level } = req.query;

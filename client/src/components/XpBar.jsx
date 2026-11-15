@@ -5,7 +5,7 @@
 // `progress` is { xp, level, xpIntoLevel, xpForNext } (xpForNext is null at the maximum level),
 // or null while it isn't known yet.
 import { useId } from "react";
-import "../styles/XpBar.css";
+import "../styles/components/XpBar.css";
 
 const number = new Intl.NumberFormat();
 

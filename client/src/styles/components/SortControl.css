@@ -1,0 +1,13 @@
+/* src/components/SortControl.css - deliberately plain; restyle to match the rest of the app. */
+.sortctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sortctl select {
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  border: 1px solid rgba(128, 128, 128, 0.6);
+  border-radius: 0.375rem;
+}

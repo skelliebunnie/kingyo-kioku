@@ -1,5 +1,5 @@
 import OptionsMenu from "../components/OptionsMenu";
-import "../styles/SiteFooter.css";
+import "../styles/components/SiteFooter.css";
 
 function getYear() {
 	return new Date().getFullYear();

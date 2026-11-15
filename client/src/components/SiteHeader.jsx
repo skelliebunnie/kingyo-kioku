@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 
 import { LogOut, UserIcon, NotebookText, LogIn } from 'lucide-react';
 
-import "../styles/SiteHeader.css";
+import "../styles/components/SiteHeader.css";
 
 const Navbar = () => {
 	const { user, logout } = useAuth();

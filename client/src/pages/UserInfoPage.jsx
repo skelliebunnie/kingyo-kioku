@@ -1,7 +1,9 @@
 // src/pages/UserInfoPage.jsx
 import { useEffect } from "react";
+import { Link } from "react-router";
+import { ChevronRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import "../styles/UserInfoPage.css";
+import "../styles/pages/UserInfoPage.css";
 
 const number = new Intl.NumberFormat();
 
@@ -49,6 +51,7 @@ export default function UserInfoPage() {
 						? `Max level reached · ${number.format(user.xp)} XP`
 						: `${number.format(user.xpIntoLevel)} / ${number.format(user.xpForNext)} XP to level ${user.level + 1}`}
 				</p>
+				<Link to="/progress">View Progress by Word or Kanji<ChevronRight /> </Link>
 			</div>
 
 			<dl className="profile__stats">

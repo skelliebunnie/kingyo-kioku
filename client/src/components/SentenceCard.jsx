@@ -3,7 +3,7 @@
 // `sentence` is { before, target, after } as sent by GET /cards/next. `compact` is for small spaces.
 import { levelColor, levelName } from "../lib/levels";
 import "../styles/levels.css";
-import "../styles/SentenceCard.css";
+import "../styles/components/SentenceCard.css";
 
 export default function SentenceCard({ sentence, level, compact = false }) {
   return (

@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router";
+import { Route, Routes, Navigate } from "react-router";
 
 import SettingsProvider from "./context/SettingsProvider";
 import { useSettings } from "./context/SettingsContext";
@@ -10,6 +10,9 @@ import AuthProvider from "./context/AuthProvider";
 // GENERAL PAGES
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
+import ProgressLayout from './pages/ProgressLayout';
+import KanjiProgressPage from './pages/KanjiProgressPage';
+import WordProgressPage from './pages/WordProgressPage';
 
 // SIGNED-IN PAGES
 import UserInfoPage from "./pages/UserInfoPage";
@@ -33,6 +36,11 @@ const AppShell = () => {
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<UserInfoPage />} />
               <Route path="/study" element={<StudyPage />} />
+              <Route path="/progress" element={<ProgressLayout />}>
+                <Route index element={<Navigate to="words" replace />} />
+                <Route path="words" element={<WordProgressPage />} />
+                <Route path="kanji" element={<KanjiProgressPage />} />
+              </Route>
             </Route>
           </Routes>
       </main>

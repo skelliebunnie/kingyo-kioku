@@ -14,7 +14,7 @@ import { GIVE_UP } from "../lib/guess";
 import { levelColor, levelName } from "../lib/levels";
 
 import "../styles/levels.css";
-import "../styles/StudyPage.css";
+import "../styles/pages/StudyPage.css";
 
 // How many recent answers the bar at the top keeps (newest first).
 const MAX_RECENT = 10;
@@ -231,10 +231,10 @@ export default function StudyPage() {
       <RecentWords entries={recent} open={open} onToggle={toggleOpen} onClose={closeOpen} />
       <section className="flashcards">
         <div className="flash__meta">
-          {/* <span className="flash__badge">
+          <span className="flash__badge">
             <span className="flash__swatch" style={{ background: levelColor(card.level) }} aria-hidden="true" />
             {levelName(card.level)}
-          </span> */}
+          </span>
           {card.isNew && <span className="flash__new">New word!</span>}
         </div>
 
@@ -263,7 +263,7 @@ export default function StudyPage() {
             </p>
           )}
           <div className="flash__actions">
-            <button type="submit" disabled={submitting || !guess.trim()}>
+            <button type="submit" className="button__success" disabled={submitting || !guess.trim()}>
               Check
             </button>
             <button type="button" className="button__warn" onClick={() => submitAnswer(GIVE_UP)} disabled={submitting}>

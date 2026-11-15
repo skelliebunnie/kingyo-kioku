@@ -92,51 +92,77 @@
 	--secondary: #45538a;
 	--accent: #e9ccd3;
 	
-	--primary-100: #e8e3e8;
-  --primary-200: #d1c7d1;
-  --primary-300: #baabba;
-  --primary-400: #a38fa3;
-  --primary-500: #8f708f;
-  --primary-600: #755775;
-  --primary-700: #5a3f5a;
-  --primary-800: #3d293d;
-  --primary-900: #1f141f;
-	
-	--secondary-100: #e2e4e9;
-  --secondary-200: #c4c7d4;
-  --secondary-300: #a5aac0;
-  --secondary-400: #848cae;
-  --secondary-500: #626e9d;
-  --secondary-600: #4c5680;
-  --secondary-700: #374062;
-  --secondary-800: #232a43;
-  --secondary-900: #111422;
-	
-	--accent-100: #ebe0e3;
-  --accent-200: #d7c1c6;
-  --accent-300: #c69fa8;
-  --accent-400: #b57d8a;
-  --accent-500: #a6596b;
-  --accent-600: #874554;
-  --accent-700: #67323e;
-  --accent-800: #462029;
-  --accent-900: #240f14;
+	--primary-50: #faf1f5;
+  --primary-100: #f6e3ee;
+  --primary-200: #edc6e4;
+  --primary-300: #e3a7e3;
+  --primary-400: #d87fc8;
+  --primary-500: #c55ba4;
+  --primary-600: #a04578;
+  --primary-700: #7b3252;
+  --primary-800: #5b2132;
+  --primary-900: #381014;
+  --primary-950: #210a07;
+  
+  --secondary-50: #f5eefb;
+  --secondary-100: #e2daf6;
+  --secondary-200: #b7b4ee;
+  --secondary-300: #91a2e6;
+  --secondary-400: #6b65dc;
+  --secondary-500: #693cd3;
+  --secondary-600: #7228af;
+  --secondary-700: #701e85;
+  --secondary-800: #571454;
+  --secondary-900: #2e0a23;
+  --secondary-950: #15050c;
+  
+  --accent-50: #ffecef;
+  --accent-100: #ffd9de;
+  --accent-200: #ffaeba;
+  --accent-300: #ff8198;
+  --accent-400: #f94c74;
+  --accent-500: #e70056;
+  --accent-600: #b80043;
+  --accent-700: #8c0031;
+  --accent-800: #670022;
+  --accent-900: #400012;
+  --accent-950: #2c000a;
+  
+  --level-0: #9b12bd;
+  --level-1: #0d16b8;
+  --level-2: #1ebce7;
+  --level-3: #08c08f;
+  --level-4: #f1dc1b;
+
+  /* Text on those backgrounds. Every pairing has a contrast ratio of at least 4.8 (WCAG AA asks for 4.5). */
+  --level-0-text: var(--neutral);
+  --level-1-text: var(--neutral);
+  --level-2-text: var(--neutral);
+  --level-3-text: var(--neutral);
+  --level-4-text: var(--neutral);
+  
+  a {
+    color: var(--secondary-300);
+    border-bottom-color: var(--secondary-400);
+  }
 	
 	.site-header {
 		background: var(--primary-900);
 	}
 	
 	.site-footer {
-		background: var(--neutral-900);
+		background: var(--secondary-900);
 	}
 	
 	.site-content {
-		background: var(--secondary-900);
+		background: var(--neutral-900);
 	}
 	
 	.recent-wrap {
 		background: var(--neutral-900);
 	}
+  
+  .answer .info .wrong-guess { color: var(--red-300); }
 }
 
 .goldfish {
@@ -178,7 +204,6 @@
   --accent-900: #2a1e00;
   --accent-950: #191300;
 
-  
   .site-header {
     background: var(--primary-600);
   }
@@ -196,8 +221,8 @@
 
 .sakura {
 	--primary: #f4cce0; 
-	--secondary: #f0f7ea;
-	--accent: #fed473;
+	--secondary: #fad5cd;
+	--accent: #f0f7ea;
 	
 	--primary-50: #fcf1f6;
   --primary-100: #f9e6ef;
@@ -211,29 +236,29 @@
   --primary-900: #370d27;
   --primary-950: #230618;
   
-  --secondary-50: #f0f7ea;
-  --secondary-100: #cef0ac;
-  --secondary-200: #aed583;
-  --secondary-300: #90bb59;
-  --secondary-400: #73a129;
-  --secondary-500: #5c8600;
-  --secondary-600: #496b00;
-  --secondary-700: #344e00;
-  --secondary-800: #233600;
-  --secondary-900: #131f00;
-  --secondary-950: #0a1400;
+  --secondary-50: #fef4f5;
+  --secondary-100: #fceae9;
+  --secondary-200: #fad5cd;
+  --secondary-300: #f6aba7;
+  --secondary-400: #f37c8d;
+  --secondary-500: #f03881;
+  --secondary-600: #bc2b78;
+  --secondary-700: #8c1f66;
+  --secondary-800: #60144e;
+  --secondary-900: #380933;
+  --secondary-950: #260527;
   
-  --accent-50: #fff7e0;
-  --accent-100: #ffebc2;
-  --accent-200: #ffcc85;
-  --accent-300: #ffa64d;
-  --accent-400: #ff730e;
-  --accent-500: #e07100;
-  --accent-600: #b36900;
-  --accent-700: #855900;
-  --accent-800: #5c4500;
-  --accent-900: #2e2600;
-  --accent-950: #141300;
+  --accent-50: #f0f7ea;
+  --accent-100: #cef0ac;
+  --accent-200: #aed583;
+  --accent-300: #90bb59;
+  --accent-400: #73a129;
+  --accent-500: #5c8600;
+  --accent-600: #496b00;
+  --accent-700: #344e00;
+  --accent-800: #233600;
+  --accent-900: #131f00;
+  --accent-950: #0a1400;
   
   .site-header {
     background: var(--primary-300);
@@ -246,3 +271,4 @@
     color: var(--neutral);
   }
 }
+

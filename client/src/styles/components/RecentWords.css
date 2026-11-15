@@ -3,6 +3,12 @@
 .recent-wrap {
   position: relative; /* the dropdown panel is positioned against this */
   background: var(--secondary-100);
+  
+  .sentence .sentence__target {
+    font-weight: bold;
+    
+    &:after { display: none; }
+  }
 }
 
 /* One row, never wraps. Items keep their natural size, so when the row is full the oldest
@@ -137,4 +143,10 @@
   text-shadow: -1px -1px 0 var(--neutral-400);
   font-size: 2rem;
   background: var(--primary-100);
+}
+
+@media (min-width: 768px) {
+  .recent__item .recent__word {
+    font-size: 1.5rem;
+  }
 }

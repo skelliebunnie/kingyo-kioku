@@ -11,10 +11,13 @@
 }
 
 .answer__verdict {
+  width: 100%;
   font-size: 1.25rem;
   font-weight: 700;
   padding-left: 0.6rem;
   border-left: 4px solid var(--level-3);
+  display: flex;
+  justify-content: space-between;
 }
 
 .answer__verdict.is-wrong {

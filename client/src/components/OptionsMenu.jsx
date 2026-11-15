@@ -6,7 +6,7 @@
 //   align   which edge of the button the dropdown lines up with: "right" (default) or "left"
 import { useEffect, useId, useRef, useState } from "react";
 import { useSettings } from "../context/SettingsContext";
-import "../styles/OptionsMenu.css";
+import "../styles/components/OptionsMenu.css";
 
 export default function OptionsMenu({ floating = false, align = "right", mobile = false, desktop = false }) {
   const { theme, setTheme, themes, handwritten, setHandwritten, showTranslation, setShowTranslation } = useSettings();

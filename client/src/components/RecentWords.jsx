@@ -25,7 +25,7 @@ import { useEffect, useId, useRef } from "react";
 import { Check, X } from "lucide-react";
 
 import AnswerDetails from "./AnswerDetails";
-import "../styles/RecentWords.css";
+import "../styles/components/RecentWords.css";
 
 export default function RecentWords({ entries, open, onToggle, onClose }) {
   const wrapRef = useRef(null);

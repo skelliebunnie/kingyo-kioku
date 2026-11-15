@@ -1,0 +1,53 @@
+/* src/components/SetSelector.css - deliberately plain; restyle to match the rest of the app. */
+.setsel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.setsel__legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.setsel__option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.8rem;
+  cursor: pointer;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 0.5rem;
+}
+
+.setsel__option.is-selected {
+  border-color: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.setsel__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.setsel__name {
+  font-weight: 600;
+}
+
+.setsel__seen {
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+.setsel__bar {
+  display: flex;
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.25);
+}

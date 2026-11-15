@@ -4,7 +4,7 @@
 //
 // `toast` is null, or { key, gained, total, level, xpIntoLevel, xpForNext, leveledUp }.
 // `key` changes with every answer so a new pop-up restarts the animation instead of reusing the old one.
-import "../styles/XpToast.css";
+import "../styles/components/XpToast.css";
 
 const number = new Intl.NumberFormat();
 
