@@ -51,7 +51,10 @@ export default function UserInfoPage() {
 						? `Max level reached · ${number.format(user.xp)} XP`
 						: `${number.format(user.xpIntoLevel)} / ${number.format(user.xpForNext)} XP to level ${user.level + 1}`}
 				</p>
-				<Link to="/progress">View Progress by Word or Kanji<ChevronRight /> </Link>
+				<ul className="nav">
+					<li><Link to="/progress">View Progress by Word or Kanji<ChevronRight /> </Link></li>
+					<li><Link to="/lists">Custom Lists<ChevronRight /> </Link></li>
+				</ul>
 			</div>
 
 			<dl className="profile__stats">

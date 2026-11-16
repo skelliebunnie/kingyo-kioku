@@ -10,6 +10,8 @@ import AuthProvider from "./context/AuthProvider";
 // GENERAL PAGES
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
+import MyListsPage from "./pages/MyListsPage";
+import ListEditorPage from "./pages/ListEditorPage";
 import ProgressLayout from './pages/ProgressLayout';
 import KanjiProgressPage from './pages/KanjiProgressPage';
 import WordProgressPage from './pages/WordProgressPage';
@@ -36,6 +38,9 @@ const AppShell = () => {
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<UserInfoPage />} />
               <Route path="/study" element={<StudyPage />} />
+              <Route path="/lists" element={<MyListsPage />} />
+              <Route path="/lists/new" element={<ListEditorPage />} />
+              <Route path="/lists/:id/edit" element={<ListEditorPage />} />
               <Route path="/progress" element={<ProgressLayout />}>
                 <Route index element={<Navigate to="words" replace />} />
                 <Route path="words" element={<WordProgressPage />} />
