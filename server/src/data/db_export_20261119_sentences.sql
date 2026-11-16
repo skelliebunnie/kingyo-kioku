@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS `sentences` (
 ) ENGINE=InnoDB AUTO_INCREMENT=130397 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Dumping data for table kingyo_kioku.sentences: ~36,390 rows (approximately)
+DELETE FROM `sentences`;
 INSERT INTO `sentences` (`id`, `tatoeba_id`, `source`, `ja`, `en`, `jlpt`) VALUES
 	(93785, 217564, 'tatoeba', 'これ何？', 'What\'s this?', 4),
 	(93786, 229628, 'tatoeba', 'あれ何？', 'What\'s that?', 4),
