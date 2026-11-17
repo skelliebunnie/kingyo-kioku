@@ -196,4 +196,16 @@ router.put(
   })
 );
 
+// Delete one of your own lists. Its word links and its "studying" switch go with it (foreign keys cascade).
+// Progress on the words themselves is kept: that belongs to the user and the word, not to the list.
+router.delete(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const listId = parseId(req.params.id, 'list id');
+    const [result] = await pool.query("DELETE FROM sets WHERE id = ? AND owner_id = ? AND kind = 'custom'", [listId, req.userId]);
+    if (result.affectedRows === 0) throw new HttpError(404, 'List not found'); // missing, someone else's, or a built-in list
+    res.status(204).end();
+  })
+);
+
 export default router;

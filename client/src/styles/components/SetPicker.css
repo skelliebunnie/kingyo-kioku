@@ -10,6 +10,10 @@
   background: var(--primary-200);
   padding: 0.5rem 1rem;
   border-radius: 8px;
+  
+  .dark & {
+    background: var(--primary-700);
+  }
 }
 
 .set-picker fieldset {

@@ -1,5 +1,5 @@
 // src/pages/MyListsPage.jsx
-// The lists you've created, with a way to make a new one or change an existing one.
+// The lists you've created, with a way to make a new one, change one, or delete one.
 //   <Route path="/lists" element={<MyListsPage />} />
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
@@ -9,6 +9,12 @@ import "../styles/pages/MyListsPage.css";
 export default function MyListsPage() {
   const { state } = useLocation(); // { saved, activated } right after creating a list
   const [result, setResult] = useState(null); // { lists } or { error }
+  const [notice, setNotice] = useState(
+    state?.saved ? `Saved “${state.saved}”${state.activated ? " and added it to the lists you're studying." : "."}` : ""
+  );
+  const [confirmingId, setConfirmingId] = useState(null); // the list whose delete confirmation is open
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -21,18 +27,51 @@ export default function MyListsPage() {
     };
   }, []);
 
+  // Escape backs out of a delete confirmation.
+  useEffect(() => {
+    if (confirmingId === null || deleting) return;
+    const onKey = (e) => e.key === "Escape" && setConfirmingId(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [confirmingId, deleting]);
+
+  const askToDelete = (id) => {
+    setDeleteError("");
+    setConfirmingId(id);
+  };
+
+  async function deleteList(list) {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await api.delete(`/sets/${list.id}`);
+      setResult((r) => ({ ...r, lists: r.lists.filter((l) => l.id !== list.id) }));
+      setNotice(`Deleted “${list.name}”.`);
+    } catch (err) {
+      setDeleteError(errorMessage(err));
+    } finally {
+      setDeleting(false);
+      setConfirmingId(null);
+    }
+  }
+
   return (
     <section className="mylists">
       <div className="mylists__header">
         <h1>My lists</h1>
-        <Link className="mylists__new" to="/lists/new">
+        <Link className="mylists__new button button__success" to="/lists/new">
           Create a list
         </Link>
       </div>
 
-      {state?.saved && (
+      {notice && (
         <p className="mylists__saved" role="status">
-          Saved “{state.saved}”{state.activated ? " and added it to the lists you're studying." : "."}
+          {notice}
+        </p>
+      )}
+      {deleteError && (
+        <p className="mylists__error" role="alert">
+          {deleteError}
         </p>
       )}
 
@@ -58,9 +97,33 @@ export default function MyListsPage() {
                   {list.wordCount} {list.wordCount === 1 ? "word" : "words"}
                 </p>
               </div>
-              <Link to={`/lists/${list.id}/edit`} aria-label={`Edit ${list.name}`}>
-                Edit
-              </Link>
+
+              {confirmingId === list.id ? (
+                <div className="mylists__confirm" role="group" aria-label={`Delete ${list.name}?`}>
+                  <p>
+                    Delete “{list.name}”? This can't be undone.
+                    {list.active ? " It will also stop appearing in your study cards." : ""} Your progress on its words is kept.
+                  </p>
+                  <div className="mylists__confirmbuttons">
+                    <button type="button" className="mylists__danger" onClick={() => deleteList(list)} disabled={deleting}>
+                      {deleting ? "Deleting…" : "Yes, delete"}
+                    </button>
+                    {/* Cancel gets the focus, so a stray Enter can't delete anything. */}
+                    <button type="button" className="button__warn" onClick={() => setConfirmingId(null)} disabled={deleting} autoFocus>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mylists__actions">
+                  <Link to={`/lists/${list.id}/edit`} aria-label={`Edit ${list.name}`} className="button button__info">
+                    Edit
+                  </Link>
+                  <button type="button" className="button__warn" onClick={() => askToDelete(list.id)} aria-label={`Delete ${list.name}`}>
+                    Delete
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

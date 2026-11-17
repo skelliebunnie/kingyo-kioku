@@ -4,6 +4,8 @@
   position: relative; /* the dropdown panel is positioned against this */
   background: var(--secondary-100);
   
+  .sentence:after { display: none; }
+  
   .sentence .sentence__target {
     font-weight: bold;
     

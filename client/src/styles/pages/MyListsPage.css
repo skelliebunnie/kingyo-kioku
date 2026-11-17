@@ -54,6 +54,7 @@
 
 .mylists__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -82,4 +83,47 @@
 .mylists__description,
 .mylists__count {
   opacity: 0.75;
+}
+
+.mylists__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mylists__actions button,
+.mylists__confirmbuttons button {
+  padding: 0.3rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The delete confirmation takes the place of the buttons, wrapping under the list's details. */
+.mylists__confirm {
+  flex: 1 1 18rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid #b3261e;
+  background: rgba(179, 38, 30, 0.08);
+}
+
+.mylists__confirm p {
+  margin: 0 0 0.6rem;
+}
+
+.mylists__confirmbuttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.mylists__danger {
+  font-weight: 600;
+  color: #b3261e;
+  border: 1px solid #b3261e;
+  background: transparent;
+  border-radius: 0.25rem;
+}
+
+.mylists button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }

@@ -238,7 +238,7 @@ export default function StudyPage() {
           {card.isNew && <span className="flash__new">New word!</span>}
         </div>
 
-        <SentenceCard sentence={card.sentence} level={card.level} />
+        <SentenceCard sentence={card.sentence} level={card.level} jlpt={card.jlpt} />
         {showTranslation && card.translation && <p className="flash__translation">{card.translation}</p>}
 
         <form className="flash__form" onSubmit={handleSubmit}>

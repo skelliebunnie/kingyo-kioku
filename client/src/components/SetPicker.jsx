@@ -69,7 +69,7 @@ export default function SetPicker({ onSaved }) {
 
 			{error && <p role="alert">{error}</p>}
 
-			<button type="button" onClick={save} disabled={saving || selected.size === 0}>
+			<button type="button" className="button__success" onClick={save} disabled={saving || selected.size === 0}>
 				{saving ? "Saving…" : "Save word lists"}
 			</button>
 		</div>
