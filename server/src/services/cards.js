@@ -47,7 +47,7 @@ async function buildCard(userId, row) {
   // Rotate through the word's sentences: never-answered ones first, then the one this user answered
   // longest ago (never the one just shown), so people see different examples instead of memorizing one.
   const [[sw]] = await pool.query(
-    `SELECT sw.sentence_id, sw.start_idx, sw.end_idx, s.ja, s.en
+    `SELECT sw.sentence_id, sw.start_idx, sw.end_idx, s.ja, s.en, s.jlpt
      FROM sentence_words sw
      JOIN sentences s ON s.id = sw.sentence_id
      LEFT JOIN (
@@ -73,10 +73,11 @@ async function buildCard(userId, row) {
     sentence: {
       before: sw.ja.slice(0, sw.start_idx),
       target: sw.ja.slice(sw.start_idx, sw.end_idx),
-      after: sw.ja.slice(sw.end_idx),
+      after: sw.ja.slice(sw.end_idx)
     },
     // Sent with the card so the client can show it if the user has asked to (null if there isn't one).
     translation: sw.en ?? null,
+    jlpt: sw.jlpt ?? null
   };
 }
 
@@ -141,7 +142,7 @@ export async function submitAnswer(userId, { wordId, sentenceId, guess }) {
     if (!prog) throw new HttpError(404, 'That word has not been introduced to this user');
 
     const [[sw]] = await conn.query(
-      `SELECT sw.id, sw.surface, sw.surface_reading, s.en, w.written, w.reading, w.glosses
+      `SELECT sw.id, sw.surface, sw.surface_reading, s.en, s.jlpt, w.written, w.reading, w.glosses
        FROM sentence_words sw
        JOIN sentences s ON s.id = sw.sentence_id
        JOIN words w ON w.id = sw.word_id
@@ -221,7 +222,7 @@ export async function getRecentReviews(userId, limit = 10) {
   const [rows] = await pool.query(
     `SELECT r.id, r.word_id, r.sentence_id, r.guess, r.correct, r.level_before, r.level_after, r.xp_awarded,
             sw.surface, sw.surface_reading, sw.start_idx, sw.end_idx,
-            s.ja, s.en, w.written, w.reading, w.glosses,
+            s.ja, s.en, s.jlpt, w.written, w.reading, w.glosses,
             (SELECT JSON_ARRAYAGG(a.reading) FROM sentence_word_alt_readings a WHERE a.sentence_word_id = sw.id) AS alternates
      FROM reviews r
      JOIN sentence_words sw ON sw.word_id = r.word_id AND sw.sentence_id = r.sentence_id
@@ -248,6 +249,7 @@ export async function getRecentReviews(userId, limit = 10) {
       before: r.ja.slice(0, r.start_idx),
       target: r.ja.slice(r.start_idx, r.end_idx),
       after: r.ja.slice(r.end_idx),
+      jlpt: r.jlpt
     },
     translation: r.en,
     word: { written: r.written, reading: r.reading, glosses: r.glosses },
