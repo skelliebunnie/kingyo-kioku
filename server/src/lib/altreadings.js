@@ -9,6 +9,8 @@ export const ALT_READINGS = {
   '明日': ['あした', 'あす'],
   '何': ['なに', 'なん'],
   '私': ['わたし', 'わたくし'],
+  '初旬': ['しょじゅん','じょうじゅん'],
+  '依存': ['いぞん','いそん']
 };
 
 // The tokenizer's dictionary (ipadic) reads some words in a less common way. For these, the preferred

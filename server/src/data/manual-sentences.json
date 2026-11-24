@@ -1,51 +1,149 @@
 [
   {
-    "ja": "あくる日の午過ぎまで他愛もなく眠っていました",
-    "en": "I slept aimlessly until the afternoon of the next day.",
-    "word": "あくる日",
-    "target": "あくる日",
-    "reading": "あくるひ"
+    "ja": "名詞を修飾するものは、形容詞または形容詞相当語句です。",
+    "en": "Things that modify nouns are adjectives or equivalent to adjectives.",
+    "word": "修飾",
+    "target": "修飾",
+    "reading": "しゅうしょく"
   },
 	{
-    "ja": "あくる日また来られます",
-    "en": "You can come again the next day.",
-    "word": "あくる日",
-    "target": "あくる日",
-    "reading": "あくるひ"
+    "ja": "近所のうわさ好きのご婦人は、悪い人ではないのだが、話をする時に実際よりも大げさに修飾して話すので、話半分で聞くことにしている。",
+    "en": "The gossip-loving lady in the neighborhood isn't a bad person, but she tends to embellish and exaggerate when she talks, so I take what she says with a grain of salt.",
+    "word": "修飾",
+    "target": "修飾",
+    "reading": "しゅうしょく"
   },
 	{
-		"ja": "あの人は髪の色がピンク！",
-		"en": "That person's hair is pink!",
-		"word": "あの人",
-		"target": "あの人",
-		"reading": "あのひと"
+		"ja": "私は更衣室で財布を盗まれた。",
+		"en": "I had my wallet/purse stolen in the changing room.",
+		"word": "更衣室",
+		"target": "更衣室",
+		"reading": "こういしつ"
 	},
 	{
-		"ja": "それがあの人のほんとうの腕前というものなのだ",
-		"en": "That's that person's true skill",
-		"word": "あの人",
-		"target": "あの人",
-		"reading": "あのひと"
+		"ja": "アルバイト先のホテルに着くと、更衣室でベルボーイの制服に着替え、ロビーに上がった。",
+		"en": "When I arrived at my part-time job at the hotel, I changed into the bellboy uniform in the changing room and then went up to the lobby.",
+		"word": "更衣室",
+		"target": "更衣室",
+		"reading": "こういしつ"
 	},
 	{
-		"ja": "「お父さんとうまく行ってないのか」「…」「すまない。立ち入ったことだった」",
-		"en": "'You don't get on well with your father?' '...' 'Sorry, that was none of my business.'",
-		"word": "うまく行く",
-		"target": "うまく行って",
-		"reading": "うまくいって"
+		"ja": "年末の市場は大勢の客で賑わい、店員の威勢のいい声とともに高価な魚介類が飛ぶように売れていく",
+		"en": "The market is bustling with customers at the end of the year, and expensive seafood is selling like hotcakes encouraged by the enthusiastic voices of store clerks.",
+		"word": "魚介類",
+		"target": "魚介類",
+		"reading": "ぎょかいるい"
 	},
 	{
-		"ja": "まず大丈夫うまく行くと思われる一つの思い付きだった",
-		"en": "First of all, it was an idea that I thought would work fine.",
-		"word": "うまく行く",
-		"target": "うまく行く",
-		"reading": "うまくいく"
+		"ja": "最近の石油流出事故が起きてからというもの、魚介類は一切食べてないんです。",
+		"en": "I haven't eaten any seafood since the recent oil spill.",
+		"word": "魚介類",
+		"target": "魚介類",
+		"reading": "ぎょかいるい"
 	},
 	{
-		"ja": "どうもお仕事がうまく行かないで",
-		"en": "I'm having trouble at work.",
-		"word": "うまく行く",
-		"target": "うまく行かない",
-		"reading": "うまくいかない"
+		"ja": "こんな追憶にふけっていた僕は思わず声をあげようとしました。",
+		"en": "Lost in recollection, I nearly cried out (without thinking)",
+		"word": "追憶",
+		"target": "追憶",
+		"reading": "ついおく"
+	},
+	{
+		"ja": "けれど悲嘆や、追憶や、空想や、そんなものはどうでもよい。",
+		"en": "But grief, reminiscence, daydreams - none of that matters.",
+		"word": "追憶",
+		"target": "追憶",
+		"reading": "ついおく"
+	},
+	{
+		"ja": "メアリーは露出度の高い服をよく着ている。",
+		"en": "Mary often wears revealing clothes.",
+		"word": "露出度",
+		"target": "露出度",
+		"reading": "ろしゅつど"
+	},
+	{
+		"ja": "SNSへの投稿時は個人情報の露出度に注意すべきだ。",
+		"en": "When posting on social media, you should be mindful of how much personal information you reveal.",
+		"word": "露出度",
+		"target": "露出度",
+		"reading": "ろしゅつど"
+	},
+	{
+		"ja": "彼女は彼が貧しいときも彼を支えるすばらしい配偶者だった。",
+		"en": "She was an excellent spouse who stood by him through poverty.",
+		"word": "配偶者",
+		"target": "配偶者",
+		"reading": "はいぐうしゃ"
+	},
+	{
+		"ja": "私の配偶者はとても料理が上手です。",
+		"en": "My spouse is very good at cooking.",
+		"word": "配偶者",
+		"target": "配偶者",
+		"reading": "はいぐうしゃ"
+	},
+	{
+		"ja": "上司が部下に新しいプロジェクトへの参加を勧告した。",
+		"en": "The supervisor recommended that the subordinate participate in a new project.",
+		"word": "勧告",
+		"target": "勧告",
+		"reading": "かんこく"
+	},
+	{
+		"ja": "政府が市民に節電を勧告する声明を発表した。",
+		"en": "The government issued a statement urging citizens to conserve electricity.",
+		"word": "勧告",
+		"target": "勧告",
+		"reading": "かんこく"
+	},
+	{
+		"ja": "指導教員のアドバイスを参考に、研究方法を再検討した。",
+		"en": "I reconsidered my research methodology based on my academic advisor's advice.",
+		"word": "再検討",
+		"target": "再検討",
+		"reading": "さいけんとう"
+	},
+	{
+		"ja": "このプロジェクトの計画は再検討が必要だ。",
+		"en": "The plan for this project needs to be re-examined.",
+		"word": "再検討",
+		"target": "再検討",
+		"reading": "さいけんとう"
+	},
+	{
+		"ja": "指導教員のアドバイスを参考に、研究方法を再検討した。",
+		"en": "This paper is too abstract and fails to offer any concrete solutions.",
+		"word": "抽象的",
+		"target": "抽象的",
+		"reading": "ちゅうしょうてき"
+	},
+	{
+		"ja": "この絵は抽象的で、見る人によって解釈が異なる。",
+		"en": "This painting is abstract, and its interpretation varies from person to person.",
+		"word": "抽象的",
+		"target": "抽象的",
+		"reading": "ちゅうしょうてき"
+	},
+	{
+		"ja": "抽選でコンサートのチケットが当たった。",
+		"en": "I won tickets in a (lottery) drawing.",
+		"word": "抽選",
+		"target": "抽選",
+		"reading": "ちゅうせん"
+	},
+	{
+		"ja": "抽選で選ばれた市民が市長と対談する機会を得た。",
+		"en": "Citizens selected by lottery were given the opportunity to have a discussion with the mayor.",
+		"word": "抽選",
+		"target": "抽選",
+		"reading": "ちゅうせん"
+	},
+	{
+		"ja": "動詞は述語動詞のことです。述語動詞は、主語や表す時によって形を変えます。",
+		"en": "'Verb' refers to the predicate verb. Predicate verbs change their form depending on the subject and the time expressed.",
+		"word": "述語",
+		"target": "抽選",
+		"reading": "じゅつご"
 	}
 ]

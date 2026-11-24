@@ -21,7 +21,7 @@ async function mapPool(items, limit, fn) {
   return out;
 }
 
-const chars = await getJson('/kanji/joyo');
+const chars = await getJson('/kanji/all');
 const kanji = await mapPool(chars, 5, (c) => getJson(`/kanji/${encodeURIComponent(c)}`));
 const jlptOf = new Map(kanji.map((k) => [k.kanji, k.jlpt]));
 

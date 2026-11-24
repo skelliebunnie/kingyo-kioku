@@ -5,7 +5,7 @@
 
 export const MAX_LEVEL = 5;
 
-export const LEVEL_NAMES = ["Unseen", "New", "Learning", "Familiar", "Known", "Well known"];
+export const LEVEL_NAMES = ["Unseen", "Unknown", "Learning", "Familiar", "Known", "Well known"];
 
 export const levelName = (level) => LEVEL_NAMES[level] ?? "";
 

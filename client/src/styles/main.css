@@ -20,7 +20,7 @@ a {
 	color: var(--secondary-700);
 	text-decoration: none;
 	border-bottom: 1px solid var(--secondary-700);
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 0.5rem;
@@ -29,6 +29,10 @@ a {
 		color: var(--accent-500);
 		border-bottom-color: var(--accent-500);
 	}
+}
+
+p + p {
+	margin-top: 1rem;
 }
 
 hr {
@@ -115,9 +119,11 @@ a.button {
 .container {
 	margin: 1rem auto;
 	padding: 0 1rem;
-	max-width: 90%;
-	display: flex;
-	align-items: center;
+	/* max-width: 90%; */
+	&.align-center {
+		display: flex;
+		align-items: center;
+	}
 }
 
 @media (min-width: 768px) {
@@ -125,7 +131,10 @@ a.button {
 	.site-content > .wrapper {
 		max-width: 75%;
 		margin: 0 auto;
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
+		
+		&.col-2 {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+		}
 	}
 }

@@ -149,3 +149,19 @@ CREATE TABLE IF NOT EXISTS reviews (
   CONSTRAINT fk_reviews_word     FOREIGN KEY (word_id)     REFERENCES words (id)     ON DELETE CASCADE,
   CONSTRAINT fk_reviews_sentence FOREIGN KEY (sentence_id) REFERENCES sentences (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- KANJI TABLE
+CREATE TABLE IF NOT EXISTS kanji (
+  id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  written  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = kanji
+  kunyomi  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = kun_readings
+  onyomi   VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = on_readings
+  stroke_count SMALLINT UNSIGNED NULL,
+  glosses  JSON NOT NULL, -- kanjiapi.dev = meanings
+  jlpt     TINYINT UNSIGNED NULL,
+  grade     TINYINT UNSIGNED NULL, -- same as kanjiapi.dev
+  freq_mainichi_shinbun INT UNSIGNED NULL, -- same as kanjiapi.dev
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_words_written_reading (written, reading),
+  KEY idx_words_jlpt (jlpt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import OptionsMenu from "../components/OptionsMenu";
 import "../styles/components/SiteFooter.css";
 
@@ -10,7 +11,7 @@ const SiteFooter = () => {
 	
 	return (
 		<footer className="site-footer">
-				<p>SkellieBunnie &copy; {year}</p>
+				<p>SkellieBunnie &copy; {year} | <Link to="/about">About</Link></p>
 				<OptionsMenu />
 		</footer>
 	)
