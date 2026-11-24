@@ -1,7 +1,7 @@
 # files
 package-lock.json
 .vercel
-data/*.sql
+*.sql
 *.log
 needs-sentences.tsv
 words.json
