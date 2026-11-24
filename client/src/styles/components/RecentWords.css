@@ -3,6 +3,7 @@
 .recent-wrap {
   position: relative; /* the dropdown panel is positioned against this */
   background: var(--secondary-100);
+  margin: 0 auto;
   
   .sentence:after { display: none; }
   
