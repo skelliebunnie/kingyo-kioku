@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import pool from '../db/index.js';
 import { HttpError, asyncHandler, num, parseId } from '../lib/http.js';
+import { SET_ORDER_SQL } from '../lib/sets.js';
 import { requireAuth } from '../middleware/auth.js';
 import { MAX_LEVEL } from '../lib/srs.js';
 
@@ -37,7 +38,7 @@ router.get(
        WHERE (s.owner_id IS NULL OR s.owner_id = ?)
          AND EXISTS (SELECT 1 FROM sentence_words x WHERE x.word_id = sw.word_id)
        GROUP BY s.id, s.name, s.kind
-       ORDER BY s.kind, s.id`,
+       ORDER BY ${SET_ORDER_SQL}`,
       [req.userId, req.userId, req.userId]
     );
     res.json({

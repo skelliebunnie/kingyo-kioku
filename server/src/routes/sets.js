@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import pool from '../db/index.js';
 import { HttpError, asyncHandler, num, parseId } from '../lib/http.js';
+import { SET_ORDER_SQL } from '../lib/sets.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -17,7 +18,7 @@ async function listSets(userId) {
      FROM sets s
      LEFT JOIN user_active_sets uas ON uas.set_id = s.id AND uas.user_id = ?
      WHERE s.owner_id IS NULL OR s.owner_id = ?
-     ORDER BY s.kind, s.id`,
+     ORDER BY ${SET_ORDER_SQL}`,
     [userId, userId]
   );
   return rows.map((r) => ({

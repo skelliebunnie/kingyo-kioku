@@ -7,7 +7,7 @@ import "../styles/components/SentenceCard.css";
 
 export default function SentenceCard({ sentence, level, jlpt=0, compact = false }) {
   return (
-     <p className={compact ? "sentence sentence--compact" : "sentence"} lang="ja" data-jlpt={`JLPT ${jlpt}`}>
+     <p className={compact ? "sentence sentence--compact" : "sentence"} lang="ja" data-jlpt={`JLPT N${jlpt}`}>
       {sentence.before}
       <mark className="sentence__target" data-level={level} title={levelName(level)} style={{ "--lv": levelColor(level) }}>
         {sentence.target}

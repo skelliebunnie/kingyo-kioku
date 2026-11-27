@@ -1,0 +1,16 @@
+/* src/styles/components/Loader.css */
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 6rem;
+  margin: auto;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.loader__icon {
+  flex-shrink: 0;
+}

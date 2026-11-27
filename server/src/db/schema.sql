@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS words (
   written  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   reading  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   glosses  JSON NOT NULL,
-  jlpt     TINYINT UNSIGNED NULL,   -- kanjiAPI's old 1-4 scale, derived per word
+  jlpt     TINYINT UNSIGNED NULL,   -- JLPT 5-1 scale (5 = N5 easiest, 1 = N1 hardest), derived per word
   PRIMARY KEY (id),
   UNIQUE KEY uq_words_written_reading (written, reading),
   KEY idx_words_jlpt (jlpt)
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS sentences (
   source      ENUM('tatoeba','manual') NOT NULL DEFAULT 'tatoeba',
   ja          TEXT NOT NULL,
   en          TEXT NULL,
-  jlpt        INT UNSIGNED NULL,
+  jlpt        TINYINT UNSIGNED NULL, -- JLPT 5-1 scale (5 = N5 easiest, 1 = N1 hardest)
   PRIMARY KEY (id),
   UNIQUE KEY uq_sentences_tatoeba (tatoeba_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -152,16 +152,16 @@ CREATE TABLE IF NOT EXISTS reviews (
 
 -- KANJI TABLE
 CREATE TABLE IF NOT EXISTS kanji (
-  id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  written  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = kanji
-  kunyomi  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = kun_readings
-  onyomi   VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = on_readings
-  stroke_count SMALLINT UNSIGNED NULL,
-  glosses  JSON NOT NULL, -- kanjiapi.dev = meanings
-  jlpt     TINYINT UNSIGNED NULL,
-  grade     TINYINT UNSIGNED NULL, -- same as kanjiapi.dev
+  id                    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  written               VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- kanjiapi.dev = kanji
+  kunyomi               JSON NOT NULL, -- kanjiapi.dev = kun_readings
+  onyomi                JSON NOT NULL, -- kanjiapi.dev = on_readings
+  stroke_count          SMALLINT UNSIGNED NULL,
+  glosses               JSON NOT NULL, -- kanjiapi.dev = meanings
+  jlpt                  TINYINT UNSIGNED NULL, -- kanjiapi.dev uses 4-1
+  grade                 TINYINT UNSIGNED NULL, -- same as kanjiapi.dev
   freq_mainichi_shinbun INT UNSIGNED NULL, -- same as kanjiapi.dev
   PRIMARY KEY (id),
-  UNIQUE KEY uq_words_written_reading (written, reading),
-  KEY idx_words_jlpt (jlpt)
+  UNIQUE KEY uq_kanji_written (written),
+  KEY idx_kanji_jlpt (jlpt)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

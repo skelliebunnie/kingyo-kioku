@@ -2,6 +2,7 @@
 // Choose which word lists are in rotation (the only user setting).
 import { useEffect, useState } from "react";
 import api, { errorMessage } from "../api/client";
+import Loader from './Loader';
 import "../styles/components/SetPicker.css";
 
 export default function SetPicker({ onSaved }) {
@@ -46,7 +47,7 @@ export default function SetPicker({ onSaved }) {
 		}
 	}
 
-	if (!sets) return error ? <p role="alert">{error}</p> : <p>Loading word lists…</p>;
+	if (!sets) return error ? <p role="alert">{error}</p> : <p>Loading word lists ...</p>;
 
 	return (
 		<div className="set-picker">

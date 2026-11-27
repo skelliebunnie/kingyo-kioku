@@ -7,9 +7,10 @@
 //
 // To add a theme: add a line here, then write the CSS for its class.
 export const THEMES = [
-  { id: "goldfish", label: "Goldfish", scheme: "goldfish" },
-  { id: "dark", label: "Dark", scheme: "dark" },
-  { id: "candy", label: "Candy", scheme: "candy" },
-  { id: "melon", label: "Melon", scheme: "melon" },
-  { id: "sakura", label: "Sakura", scheme: "sakura" },
+  { id: "goldfish-theme", label: "Goldfish", scheme: "goldfish" },
+  { id: "dark-theme", label: "Dark", scheme: "dark" },
+  { id: "light-theme", label: "Light", scheme: "light" },
+  { id: "candy-theme", label: "Candy", scheme: "candy" },
+  { id: "melon-theme", label: "Melon", scheme: "melon" },
+  { id: "sakura-theme", label: "Sakura", scheme: "sakura" },
 ];

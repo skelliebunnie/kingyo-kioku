@@ -41,8 +41,10 @@ router.post(
       throw err;
     }
 
-    // Start new users on the easiest system set (the first one created).
-    const [[first]] = await pool.query("SELECT id FROM sets WHERE kind = 'system' ORDER BY id LIMIT 1");
+    // Start new users on the easiest system set (N5).
+    const [[first]] = await pool.query(
+      "SELECT id FROM sets WHERE kind = 'system' ORDER BY (name = 'JLPT N5 (easiest)') DESC, id LIMIT 1"
+    );
     if (first) await pool.query('INSERT IGNORE INTO user_active_sets (user_id, set_id) VALUES (?, ?)', [userId, first.id]);
 
     setAuthCookie(res, userId);

@@ -2,7 +2,7 @@
   palettes generated with the help of https://www.tints.dev/palette
 */
 
-.candy {
+.candy-theme {
 	--primary: #5bc0be;
 	--secondary: #e4c1f9;
 	--accent: #ffadd3;
@@ -43,7 +43,7 @@
   secondary: hue(5), sat(100)
   accent: hue(-10), sat(100)
  */
-.melon {
+.melon-theme {
   --primary: #f0f7ea; 
 	--secondary: #eee59f;
 	--accent: #fff6e8;
@@ -83,11 +83,22 @@
   --accent-950: #28001f;
   
   .button__info {
-    color: var(--neutral-900);
+    color: var(--neutral-900) !important;
+  }
+  
+  .tab-button[aria-current="page"] {
+    color: var(--accent-400);
+    border-color: var(--accent-400);
+  }
+  
+  .site-footer {
+    a {
+      color: var(--accent-600);
+    }
   }
 }
 
-.dark {
+.dark-theme {
 	--primary: #7D6F7C;
 	--secondary: #B4B1C4;
 	--accent: #C3B0D0;
@@ -126,11 +137,22 @@
   --accent-900: #25192c;
   --accent-950: #160e1b;
   
-  --level-0: #9b12bd;
-  --level-1: #0d16b8;
-  --level-2: #1ebce7;
-  --level-3: #08c08f;
-  --level-4: #f1dc1b;
+  &.default-lvl-theme {
+    --level-0: #860000; /* unseen */
+    --level-1: #ff0000;
+    --level-2: #df6c00;
+    --level-3: #fc9700;
+    --level-4: #00b80f;
+    --level-5: #00790a;
+  }
+  
+  &.colorblind-lvl-theme {
+    /* --level-0: #9b12bd; */
+    --level-1: #0d16b8;
+    --level-2: #1ebce7;
+    --level-3: #08c08f;
+    --level-4: #f1dc1b;
+  }
 
   /* Text on those backgrounds. Every pairing has a contrast ratio of at least 4.8 (WCAG AA asks for 4.5). */
   --level-0-text: var(--neutral);
@@ -142,6 +164,11 @@
   a {
     color: var(--secondary-300);
     border-bottom-color: var(--secondary-400);
+  }
+  
+  .tab-button[aria-current="page"] {
+    color: var(--accent-400);
+    border-color: var(--accent-400);
   }
 	
 	.site-header {
@@ -167,7 +194,81 @@
   .answer .info .wrong-guess { color: var(--red-300); }
 }
 
-.goldfish {
+.light-theme {
+  --primary-50: #f0f1f2;
+  --primary-100: #e2e2e5;
+  --primary-200: #c5c2ca;
+  --primary-300: #ada6b2;
+  --primary-400: #978a9a;
+  --primary-500: #7d6f7c;
+  --primary-600: #635965;
+  --primary-700: #48424d;
+  --primary-800: #302d36;
+  --primary-900: #1c1b22;
+  --primary-950: #101115;
+  
+  --secondary-50: #f4f0f2;
+  --secondary-100: #ebe3e9;
+  --secondary-200: #d3c5d5;
+  --secondary-300: #b8acc2;
+  --secondary-400: #9a95af;
+  --secondary-500: #887598;
+  --secondary-600: #735b76;
+  --secondary-700: #584353;
+  --secondary-800: #3f2d37;
+  --secondary-900: #25181c;
+  --secondary-950: #190e0f;
+  
+  --accent-50: #fcf2e3;
+  --accent-100: #f9e1cb;
+  --accent-200: #f4c5aa;
+  --accent-300: #efa48b;
+  --accent-400: #eb837b;
+  --accent-500: #e75673;
+  --accent-600: #c63e77;
+  --accent-700: #a03371;
+  --accent-800: #6f1f40;
+  --accent-900: #430d19;
+  --accent-950: #2d0a06;
+  
+  a {
+    color: var(--secondary-600);
+    border-bottom-color: var(--secondary-800);
+  }
+  
+  .tab-button[aria-current="page"] {
+    color: var(--accent-600);
+    border-color: var(--accent-800);
+  }
+	
+	.site-header {
+		background: var(--primary-200);
+    
+    a,
+    .site-title a {
+      color: var(--accent-600);
+    }
+	}
+	
+	.site-footer {
+		background: var(--primary-200);
+    a { color: var(--accent-600); }
+	}
+	
+	.site-content {
+		background: var(--neutral);
+	}
+  
+  .button.button__warn {
+    color: var(--neutral-900);
+  }
+	
+	.recent-wrap {
+		background: var(--neutral-100);
+	}
+}
+
+.goldfish-theme {
 	--primary: #fa6900;
 	--secondary: #ffde96;
 	--accent: #69d2e7;
@@ -216,12 +317,27 @@
   
   .site-footer {
     background: var(--secondary-600);
+    
+    a {
+      color: var(--neutral-900);
+      transition: all 0.2s ease-in-out;
+      
+      &:hover {
+        background: var(--accent-200);
+        transition: all 0.2s ease-in-out;
+      }
+    }
   }
   
-  .button__info { color: var(--neutral-900); }
+  .tab-button[aria-current="page"] {
+    color: var(--accent-400);
+    border-color: var(--accent-400);
+  }
+  
+  .button__info { color: var(--neutral-900) !important; }
 }
 
-.sakura {
+.sakura-theme {
 	--primary: #f4cce0; 
 	--secondary: #fad5cd;
 	--accent: #f0f7ea;

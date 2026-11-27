@@ -3,7 +3,9 @@
 .recent-wrap {
   position: relative; /* the dropdown panel is positioned against this */
   background: var(--secondary-100);
-  margin: 0 auto;
+  margin: 0;
+  display: flex;
+  justify-content: center;
   
   .sentence:after { display: none; }
   
@@ -24,6 +26,7 @@
   min-height: 2.5rem; /* reserved, so the page doesn't jump when the first answer arrives */
   list-style: none;
   overflow: hidden;
+  max-width: 100vw;
 }
 
 .recent li {

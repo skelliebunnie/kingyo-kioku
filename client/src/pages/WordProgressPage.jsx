@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
 import api, { errorMessage } from "../api/client";
 import LevelLegend from "../components/LevelLegend";
+import Loader from "../components/Loader";
 import ProgressGrid from "../components/ProgressGrid";
 import SetSelector from "../components/SetSelector";
 import SortControl from "../components/SortControl";
@@ -52,7 +53,7 @@ export default function WordProgressPage() {
       <SetSelector sets={sets} selectedId={setId} onSelect={selectSet} />
 
       {!ready ? (
-        <p>Loading…</p>
+        <Loader />
       ) : result.error ? (
         <p className="progress__error" role="alert">
           {result.error}

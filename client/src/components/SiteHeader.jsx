@@ -15,10 +15,10 @@ const Navbar = () => {
       {user ? (
         <nav className="site-nav">
           <ul className="menu">
-            <li><Link to="/study"><NotebookText />Study</Link></li>
+            <li><Link to="/study" className="icon-link"><NotebookText />Study</Link></li>
           </ul>
           <div className="user">
-            <Link to="/profile"><UserIcon /> {user.username}</Link>
+            <Link to="/profile" className="icon-link"><UserIcon /> {user.username}</Link>
             <button onClick={logout}><LogOut /> <span>Log out</span></button> 
           </div>
           

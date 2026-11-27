@@ -32,6 +32,10 @@
   border-radius: 0.375rem;
 }
 
+.pgrid__item {
+  display: flex;
+}
+
 /* Unseen: no color, just a dashed outline so the cell is still visible. */
 .pgrid__cell[data-level="0"] {
   border-style: dashed;
@@ -48,12 +52,26 @@
   font-size: 1.6rem;
 }
 
-button.pgrid__cell {
+button.pgrid__cell,
+a.pgrid__cell {
   cursor: pointer;
+  text-decoration: none;
+  color: var(--cell-fg);
+}
+
+a.pgrid__cell:hover {
+  color: var(--cell-fg);
+  border-color: transparent;
+}
+
+a.pgrid__cell[data-level="0"]:hover {
+  border-color: rgba(128, 128, 128, 0.6);
 }
 
 button.pgrid__cell:hover,
-button.pgrid__cell:focus-visible {
+button.pgrid__cell:focus-visible,
+a.pgrid__cell:hover,
+a.pgrid__cell:focus-visible {
   outline: 2px solid CanvasText;
   outline-offset: 2px;
 }

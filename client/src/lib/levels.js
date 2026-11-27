@@ -1,11 +1,12 @@
 // src/lib/levels.js
 // The familiarity scale: 0 = unseen (no color), then 1 to 5 for words the user has seen, from barely
-// known (dark red) to very well known (dark green). Colors live in styles/levels.css as
+// known (dark red) to mastered (dark green). Colors live in styles/levels.css as
 // --level-0 ... --level-5.
+// new level color themes available to help 
 
 export const MAX_LEVEL = 5;
 
-export const LEVEL_NAMES = ["Unseen", "Unknown", "Learning", "Familiar", "Known", "Well known"];
+export const LEVEL_NAMES = ["Unseen", "Learning", "Practicing", "Familiar", "Known", "Mastered"];
 
 export const levelName = (level) => LEVEL_NAMES[level] ?? "";
 

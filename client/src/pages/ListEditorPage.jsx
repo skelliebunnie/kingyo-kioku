@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import api, { errorMessage } from "../api/client";
+import Loader from "../components/Loader";
 import WordPicker from "../components/WordPicker";
 import "../styles/pages/ListEditorPage.css";
 
@@ -26,7 +27,7 @@ export default function ListEditorPage() {
   }, [editing, id]);
 
   if (!editing) return <ListEditorForm key="new" />;
-  if (loaded?.id !== id) return <p>Loading…</p>;
+  if (loaded?.id !== id) return <Loader />;
   if (loaded.error) {
     return (
       <section className="listeditor">

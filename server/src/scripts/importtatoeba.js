@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
 import kuromoji from 'kuromoji';
 import pool from '../db/index.js';
 import { findMatches } from '../lib/matchWords.js';
-import { ALT_READINGS, PREFERRED_READING } from '../lib/altReadings.js';
+import { ALT_READINGS, PREFERRED_READING } from '../lib/altreadings.js';
 import { normalizeGuess } from '../lib/kana.js';
 
 const args = process.argv.slice(2);

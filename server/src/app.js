@@ -9,6 +9,7 @@ import setsRouter from './routes/sets.js';
 import cardsRouter from './routes/cards.js';
 import progressRouter from './routes/progress.js';
 import wordsRouter from './routes/words.js';
+import kanjiRouter from './routes/kanji.js';
 
 export function createApp() {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api/user', userRouter);
   app.use('/api/sets', setsRouter);
   app.use('/api/words', wordsRouter);
+  app.use('/api/kanji', kanjiRouter);
   app.use('/api/cards', cardsRouter);
   app.use('/api/progress', progressRouter);
 

@@ -9,11 +9,12 @@ import { useSettings } from "../context/SettingsContext";
 import "../styles/components/OptionsMenu.css";
 
 export default function OptionsMenu({ floating = false, align = "right", mobile = false, desktop = false }) {
-  const { theme, setTheme, themes, handwritten, setHandwritten, showTranslation, setShowTranslation } = useSettings();
+  const { theme, setTheme, themes, levelsTheme, setLevelsTheme, levelsThemes, handwritten, setHandwritten, showTranslation, setShowTranslation } = useSettings();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const buttonRef = useRef(null);
   const id = useId();
+  console.log(levelsTheme);
 
   // Close on Escape (returning focus to the button) or on a click outside the menu.
   useEffect(() => {
@@ -54,7 +55,17 @@ export default function OptionsMenu({ floating = false, align = "right", mobile 
             <legend>Theme</legend>
             {themes.map((t) => (
               <label key={t.id} className="options__choice">
-                <input type="radio" name={`${id}-theme`} value={t.id} checked={theme === t.id} onChange={() => setTheme(t.id)} />
+                <input type="radio" name={`${t.id}`} value={t.id} checked={theme === t.id} onChange={() => setTheme(t.id)} />
+                {t.label}
+              </label>
+            ))}
+          </fieldset>
+          
+          <fieldset className="options__group">
+            <legend>Kanji/Word Levels Theme</legend>
+            {levelsThemes.map((t) => (
+              <label key={t.id} className="options__choice">
+                <input type="radio" name={`${t.id}`} value={t.id} checked={levelsTheme === t.id} onChange={() => setLevelsTheme(t.id)} />
                 {t.label}
               </label>
             ))}

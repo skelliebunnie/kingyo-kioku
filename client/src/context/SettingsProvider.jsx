@@ -7,6 +7,7 @@
 //   <div className={`page-wrapper ${wrapperClasses}`}>   ->  "page-wrapper dark jp-handwritten"
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { THEMES } from "../lib/themes";
+import { LEVELSTHEMES } from "../lib/levelsthemes";
 import { SettingsContext } from "./SettingsContext";
 
 const STORAGE_KEY = "kingyo-options";
@@ -27,8 +28,11 @@ function load() {
     // unreadable or unavailable storage: fall back to defaults
   }
   const themeIsKnown = THEMES.some((t) => t.id === saved?.theme);
+  const levelsThemeIsKnown = LEVELSTHEMES.some((t) => t.id === saved?.levelsTheme);
+
   return {
     theme: themeIsKnown ? saved.theme : systemTheme(),
+    levelsTheme: levelsThemeIsKnown ? saved.levelsTheme : 'default-lvl-theme',
     handwritten: saved?.handwritten === true,
     showTranslation: saved?.showTranslation === true,
   };
@@ -66,14 +70,17 @@ export default function SettingsProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      theme: options.theme,
       handwritten: options.handwritten,
+      theme: options.theme,
       themes: THEMES,
+      levelsTheme: options.levelsTheme,
+      levelsThemes: LEVELSTHEMES,
       showTranslation: options.showTranslation,
       setTheme: (theme) => update({ theme }),
+      setLevelsTheme: (levelsTheme) => update({ levelsTheme }),
       setHandwritten: (handwritten) => update({ handwritten }),
       setShowTranslation: (showTranslation) => update({ showTranslation }),
-      wrapperClasses: [options.theme, options.handwritten && HANDWRITTEN_CLASS].filter(Boolean).join(" "),
+      wrapperClasses: [options.theme, options.levelsTheme, options.handwritten && HANDWRITTEN_CLASS].filter(Boolean).join(" "),
     }),
     [options, update]
   );

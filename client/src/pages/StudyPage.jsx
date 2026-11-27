@@ -5,6 +5,7 @@ import api, { errorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import RecentWords from "../components/RecentWords";
+import Loader from "../components/Loader";
 import SentenceCard from "../components/SentenceCard";
 import SetPicker from "../components/SetPicker";
 import XpToast, { toastDuration } from "../components/XpToast";
@@ -195,7 +196,7 @@ export default function StudyPage() {
     reload();
   }
 
-  if (status === "loading") return <p>Loading…</p>;
+  if (status === "loading") return <Loader />;
 
   if (status === "error") {
     return (

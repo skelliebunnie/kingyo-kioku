@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import api, { errorMessage } from "../api/client";
+import Loader from "../components/Loader";
 import "../styles/pages/MyListsPage.css";
 
 export default function MyListsPage() {
@@ -76,7 +77,7 @@ export default function MyListsPage() {
       )}
 
       {!result ? (
-        <p>Loading…</p>
+        <Loader />
       ) : result.error ? (
         <p className="mylists__error" role="alert">
           {result.error}

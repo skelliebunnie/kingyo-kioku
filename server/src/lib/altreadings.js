@@ -10,7 +10,8 @@ export const ALT_READINGS = {
   '何': ['なに', 'なん'],
   '私': ['わたし', 'わたくし'],
   '初旬': ['しょじゅん','じょうじゅん'],
-  '依存': ['いぞん','いそん']
+  '依存': ['いぞん','いそん'],
+  '日本一': ['にほんいち','にっぽんいち']
 };
 
 // The tokenizer's dictionary (ipadic) reads some words in a less common way. For these, the preferred
@@ -18,4 +19,10 @@ export const ALT_READINGS = {
 // tokenizer's reading is still accepted if it appears in ALT_READINGS above.
 export const PREFERRED_READING = {
   '日本': 'にほん',
+  '明日': 'あした',
+  '依存': 'いぞん',
+  '何': 'なに',
+  '私': 'わたし',
+  '初旬': 'しょじゅん',
+  '日本一': 'にほんいち'
 };

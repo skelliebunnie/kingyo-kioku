@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { ChevronLeft } from "lucide-react";
 import api, { errorMessage } from "../api/client";
+import Loader from "../components/Loader";
 import "../styles/pages/ProgressLayout.css";
 
 export default function ProgressLayout() {
@@ -32,12 +33,12 @@ export default function ProgressLayout() {
 
   return (
     <section className="progress">
-      <Link to="/profile"><ChevronLeft /> Profile</Link>
+      <Link to="/profile" className="icon-link"><ChevronLeft /> Profile</Link>
       <h1>Your progress</h1>
 
       <nav className="progress__tabs" aria-label="Progress views">
-        <NavLink to={{ pathname: "words", search }}>Words</NavLink>
-        <NavLink to={{ pathname: "kanji", search }}>Kanji</NavLink>
+        <NavLink to={{ pathname: "words", search }} className="tab-button">Words</NavLink>
+        <NavLink to={{ pathname: "kanji", search }} className="tab-button">Kanji</NavLink>
       </nav>
 
       {error ? (
@@ -45,7 +46,7 @@ export default function ProgressLayout() {
           {error}
         </p>
       ) : !sets ? (
-        <p>Loading…</p>
+        <Loader />
       ) : sets.length === 0 ? (
         <p>No word lists have cards yet, so there's nothing to show.</p>
       ) : (

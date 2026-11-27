@@ -2,9 +2,10 @@
 // Every kanji in a list (or in all lists) as a grid of cells. A kanji's color comes from how well the
 // user knows the words that use it.
 import { useEffect, useMemo, useState } from "react";
-import { useOutletContext, useNavigate, useLocation } from "react-router";
+import { useOutletContext } from "react-router";
 import api, { errorMessage } from "../api/client";
 import LevelLegend from "../components/LevelLegend";
+import Loader from "../components/Loader";
 import ProgressGrid from "../components/ProgressGrid";
 import SetSelector from "../components/SetSelector";
 import SortControl from "../components/SortControl";
@@ -31,9 +32,6 @@ export default function KanjiProgressPage() {
   const [setId, selectSet] = useSelectedSet(sets, { allowAll: true });
   const [sort, setSort] = useSort();
   const [result, setResult] = useState(null); // { setId, kanji } or { setId, error }
-  
-  const navigate = useNavigate();
-  const { search } = useLocation();
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +57,7 @@ export default function KanjiProgressPage() {
       </p>
 
       {!ready ? (
-        <p>Loading…</p>
+        <Loader />
       ) : result.error ? (
         <p className="progress__error" role="alert">
           {result.error}
@@ -70,7 +68,7 @@ export default function KanjiProgressPage() {
             <LevelLegend counts={counts} />
             <SortControl value={sort} onChange={setSort} />
           </div>
-          <ProgressGrid items={sorted} variant="kanji" label="Kanji in this list" onSelect={(item) => navigate({ pathname: item.label, search })} />
+          <ProgressGrid items={sorted} variant="kanji" label="Kanji in this list" />
         </>
       )}
     </>

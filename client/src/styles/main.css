@@ -14,16 +14,23 @@ body {
 
 .jp-handwritten [lang="ja"] {
 	font-family: "Zen Kurenaido", cursive;
+	font-weight: 400;
 }
 
 a {
 	color: var(--secondary-700);
 	text-decoration: none;
 	border-bottom: 1px solid var(--secondary-700);
-	display: inline-flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0.5rem;
+	display: inline;
+	
+	&.icon-link {
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		max-width: max-content;
+		padding: 0 0.5rem 0 0;
+	}
 	
 	&:hover {
 		color: var(--accent-500);
@@ -101,6 +108,22 @@ a.button {
 			background: var(--secondary-600);
 			border-color: var(--secondary-300);
 		}
+	}
+}
+
+.tab-button {
+	padding: 0.35rem 1rem;
+	color: var(--neutral-700);
+	text-decoration: none;
+	border: 1px solid color-mix(in srgb, var(--neutral-700) 50%, transparent);
+	border-bottom-width: 4px;
+	border-radius: 999px;
+	display: flex;
+	gap: 0.5rem;
+	
+	&:hover {
+		color: var(--accent-500);
+		border-color: var(--accent-500);
 	}
 }
 

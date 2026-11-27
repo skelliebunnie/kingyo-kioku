@@ -115,7 +115,7 @@ export async function getNextCard(userId) {
     // Pace new words: at most one per INTRO_EVERY cards, and not while too many are still being learned.
     let wantIntro = sinceIntro >= INTRO_EVERY;
     if (wantIntro) {
-      const [[{ c }]] = await pool.query(`SELECT COUNT(*) AS c ${ACTIVE_PROGRESS} AND p.level <= 1`, [userId]);
+      const [[{ c }]] = await pool.query(`SELECT COUNT(*) AS c ${ACTIVE_PROGRESS} AND p.level <= 2`, [userId]);
       wantIntro = num(c) < MAX_LEARNING;
     }
     if (wantIntro) row = await introduceWord(userId, n);

@@ -18,6 +18,7 @@ import MyListsPage from "./pages/MyListsPage";
 import ListEditorPage from "./pages/ListEditorPage";
 import ProgressLayout from './pages/ProgressLayout';
 import KanjiProgressPage from './pages/KanjiProgressPage';
+import KanjiDetailPage from './pages/KanjiDetailPage';
 import WordProgressPage from './pages/WordProgressPage';
 
 // FLASHCARD PAGES
@@ -25,7 +26,7 @@ import StudyPage from "./pages/StudyPage";
 import SiteFooter from "./components/SiteFooter";
 
 const AppShell = () => {
-  const { wrapperClasses } = useSettings();   // e.g. "dark jp-handwritten"
+  const { wrapperClasses } = useSettings();   // e.g. "dark-theme jp-handwritten colorblind-levels-theme"
 
   return (
     <div className={`page-wrapper ${wrapperClasses}`}>
@@ -49,13 +50,7 @@ const AppShell = () => {
                 <Route index element={<Navigate to="words" replace />} />
                 <Route path="words" element={<WordProgressPage />} />
                 <Route path="kanji" element={<KanjiProgressPage />} />
-              </Route>
-              
-              <Route path="/progress" element={<ProgressLayout />}>
-                <Route index element={<Navigate to="words" replace />} />
-                <Route path="words" element={<WordProgressPage />} />
-                <Route path="kanji" element={<KanjiProgressPage />} />
-                {/* <Route path="kanji/:character" element={<KanjiDetailPage />} /> */}
+                <Route path="kanji/:character" element={<KanjiDetailPage />} />
               </Route>
               
             </Route>
