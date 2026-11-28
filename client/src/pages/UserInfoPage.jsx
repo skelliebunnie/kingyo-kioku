@@ -1,5 +1,5 @@
 // src/pages/UserInfoPage.jsx
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -24,6 +24,37 @@ export default function UserInfoPage() {
 		month: "long",
 		day: "numeric",
 	});
+	
+	const [resetting, setResetting] = useState(false);
+	const [resetError, setResetError] = useState("");
+
+	async function resetStats() {
+			const confirmed = window.confirm(
+					"Reset all experience, word progress, cards reviewed, and review history? This cannot be undone."
+			);
+			if (!confirmed) return;
+
+			setResetting(true);
+			setResetError("");
+
+			try {
+					const response = await fetch("/api/user/reset-stats", {
+							method: "POST",
+							credentials: "include",
+					});
+
+					if (!response.ok) {
+							const body = await response.json().catch(() => null);
+							throw new Error(body?.error || "Could not reset your stats");
+					}
+
+					await refresh();
+			} catch (error) {
+					setResetError(error.message);
+			} finally {
+					setResetting(false);
+			}
+	}
 
 	return (
 		<section className="profile">
@@ -75,10 +106,21 @@ export default function UserInfoPage() {
 					<dd>{stats.accuracy === null ? "—" : `${Math.round(stats.accuracy * 100)}%`}</dd>
 				</div>
 			</dl>
-
-			<button type="button" className="button__info" onClick={logout}>
-				Log out
-			</button>
+			<div className="actions">
+				<button
+						type="button"
+						className="button__warn"
+						onClick={resetStats}
+						disabled={resetting}
+				>
+						{resetting ? "Resetting..." : "Reset all stats"}
+				</button>
+				<button type="button" className="button__info" onClick={logout}>
+					Log out
+				</button>
+				{resetError && <p className="profile__reset-error">{resetError}</p>}
+			</div>
+			
 		</section>
 	);
 }

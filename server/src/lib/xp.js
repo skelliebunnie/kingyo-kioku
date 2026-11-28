@@ -2,7 +2,7 @@
 // All XP tuning lives here. The DB only stores lifetime xp and a cached level.
 
 const BASE_XP = 100;     // XP needed to go from level 1 to level 2
-const EXPONENT = 1.6;    // curve steepness: try 1.4 for gentler, 1.6 for steeper; default 1.5
+const EXPONENT = 1.8;    // curve steepness: try 1.4 for gentler, 1.6 for steeper; default 1.5
 const MAX_LEVEL = 100;   // set to Infinity for no cap
 
 // XP for a CORRECT answer. Less-known words are worth more.

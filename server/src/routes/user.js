@@ -51,4 +51,44 @@ router.get(
   })
 );
 
+router.post(
+  '/reset-stats',
+  asyncHandler(async (req, res) => {
+    const conn = await pool.getConnection();
+    
+    try {
+      await conn.beginTransaction();
+      
+      await conn.query(
+        'DELETE FROM reviews WHERE user_id = ?',
+        [req.userId]
+      );
+
+      await conn.query(
+        'DELETE FROM user_word_progress WHERE user_id = ?',
+        [req.userId]
+      );
+
+      await conn.query(
+        `UPDATE users
+         SET xp = 0,
+             level = 1,
+             cards_seen = 0,
+             last_intro_count = 0
+         WHERE id = ?`,
+        [req.userId]
+      );
+
+      await conn.commit();
+      res.json({ success: true });
+      console.log({userId : req.userId});
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  })
+);
+
 export default router;
