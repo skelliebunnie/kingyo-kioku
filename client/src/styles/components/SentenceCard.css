@@ -35,21 +35,29 @@
     left: 0;
     font-size: 0.65rem;
   }
-  
+  // unseen
   &[data-level="0"]::after {
-    content: "☆☆☆☆";
+    content: "☆☆☆☆☆";
   }
+  // learning
   &[data-level="1"]::after {
-    content: "★☆☆☆";
+    content: "★☆☆☆☆";
   }
+  // practicing
   &[data-level="2"]::after {
-    content: "★★☆☆";
+    content: "★★☆☆☆";
   }
+  // familiar
   &[data-level="3"]::after {
-    content: "★★★☆";
+    content: "★★★☆☆";
   }
+  // known
   &[data-level="4"]::after {
-    content: "★★★★";
+    content: "★★★★☆";
+  }
+  // mastered
+  &[data-level="5"]::after {
+    content: "★★★★★";
   }
 }
 
