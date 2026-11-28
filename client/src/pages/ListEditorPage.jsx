@@ -42,12 +42,13 @@ export default function ListEditorPage() {
 }
 
 function ListEditorForm({ listId, initial }) {
+  console.log(initial);
   const navigate = useNavigate();
   const editing = listId !== undefined;
 
   const [name, setName] = useState(initial?.set.name ?? "");
   const [description, setDescription] = useState(initial?.set.description ?? "");
-  const [isPublic, setIsPublic] = useState(initial?.set.public ?? false);
+  const [isPublic, setIsPublic] = useState(initial?.set.isPublic ?? false);
   const [words, setWords] = useState(initial?.words ?? []);
   const [activate, setActivate] = useState(true); // new lists only: start studying it right away
   const [saving, setSaving] = useState(false);

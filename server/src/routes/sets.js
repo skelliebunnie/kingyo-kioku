@@ -15,10 +15,11 @@ const listSummary = (set, wordCount) => ({
   id: set.id,
   name: set.name,
   description: set.description,
-  kind: set.kind || "custom",
+  kind: set.kind || 'custom',
   isPublic: Boolean(set.is_public),
   ownerId: set.owner_id,
   canEdit: Boolean(set.can_edit),
+  active: Boolean(set.active),
   wordCount,
 });
 
@@ -99,6 +100,44 @@ async function listPublicSets(userId) {
   }));
 }
 
+async function listActiveSets(userId) {
+  const [sets] = await pool.query(
+    `SELECT s.id, s.name, s.description, s.kind, s.is_public,
+            s.owner_id,
+            (s.owner_id = ?) AS can_edit,
+            EXISTS (
+              SELECT 1
+              FROM user_active_sets uas
+              WHERE uas.user_id = ? AND uas.set_id = s.id
+            ) AS active
+     FROM sets s
+     WHERE s.owner_id IS NULL
+        OR s.owner_id = ?
+        OR EXISTS (
+          SELECT 1
+          FROM user_set_collections usc
+          WHERE usc.user_id = ? AND usc.set_id = s.id
+        )
+     ORDER BY s.owner_id IS NULL DESC, s.name ASC`,
+    [userId, userId, userId, userId]
+  );
+
+  const results = [];
+  for (const set of sets) {
+    const [[count]] = await pool.query(
+      'SELECT COUNT(*) AS word_count FROM set_words WHERE set_id = ?',
+      [set.id]
+    );
+
+    results.push({
+      ...listSummary(set, num(count.word_count)),
+      active: Boolean(set.active),
+    });
+  }
+
+  return results;
+}
+
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -113,28 +152,63 @@ router.get(
   })
 );
 
+router.get(
+  '/active',
+  asyncHandler(async (req, res) => {
+    res.json({ sets: await listActiveSets(req.userId) });
+  })
+);
+
 router.put(
   '/active',
   asyncHandler(async (req, res) => {
     const { setIds } = req.body ?? {};
-    if (!Array.isArray(setIds) || setIds.length > 100 || !setIds.every((id) => Number.isInteger(id) && id > 0))
+    if (
+      !Array.isArray(setIds) ||
+      setIds.length > 100 ||
+      !setIds.every((id) => Number.isInteger(id) && id > 0)
+    ) {
       throw new HttpError(400, 'setIds must be an array of set ids');
+    }
+
     const unique = [...new Set(setIds)];
 
     if (unique.length) {
-      const [visible] = await pool.query('SELECT id FROM sets WHERE id IN (?) AND (owner_id IS NULL OR owner_id = ?)', [
-        unique,
-        req.userId,
-      ]);
-      if (visible.length !== unique.length) throw new HttpError(400, 'One or more sets are not available');
+      const [visible] = await pool.query(
+        `SELECT s.id
+         FROM sets s
+         WHERE s.id IN (?) AND (
+           s.owner_id IS NULL
+           OR s.owner_id = ?
+           OR EXISTS (
+             SELECT 1
+             FROM user_set_collections usc
+             WHERE usc.user_id = ? AND usc.set_id = s.id
+           )
+         )`,
+        [unique, req.userId, req.userId]
+      );
+
+      if (visible.length !== unique.length) {
+        throw new HttpError(400, 'One or more sets are not available');
+      }
     }
 
     const conn = await pool.getConnection();
     try {
       await conn.beginTransaction();
-      await conn.query('DELETE FROM user_active_sets WHERE user_id = ?', [req.userId]);
-      if (unique.length)
-        await conn.query('INSERT INTO user_active_sets (user_id, set_id) VALUES ?', [unique.map((id) => [req.userId, id])]);
+      await conn.query(
+        'DELETE FROM user_active_sets WHERE user_id = ?',
+        [req.userId]
+      );
+
+      if (unique.length) {
+        await conn.query(
+          'INSERT INTO user_active_sets (user_id, set_id) VALUES ?',
+          [unique.map((id) => [req.userId, id])]
+        );
+      }
+
       await conn.commit();
     } catch (err) {
       await conn.rollback();
@@ -142,7 +216,8 @@ router.put(
     } finally {
       conn.release();
     }
-    res.json({ sets: await listSets(req.userId) });
+
+    res.json({ sets: await listActiveSets(req.userId) });
   })
 );
 

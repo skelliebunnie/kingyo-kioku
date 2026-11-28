@@ -2,7 +2,6 @@
 // Choose which word lists are in rotation (the only user setting).
 import { useEffect, useState } from "react";
 import api, { errorMessage } from "../api/client";
-import Loader from './Loader';
 import "../styles/components/SetPicker.css";
 
 export default function SetPicker({ onSaved }) {
@@ -14,7 +13,7 @@ export default function SetPicker({ onSaved }) {
 	useEffect(() => {
 		let cancelled = false;
 		api
-			.get("/sets")
+			.get("/sets/active")
 			.then(({ data }) => {
 				if (cancelled) return;
 				setSets(data.sets);
