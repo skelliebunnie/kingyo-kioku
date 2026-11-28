@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes, Navigate } from "react-router";
 
 import SettingsProvider from "./context/SettingsProvider";
@@ -6,59 +7,59 @@ import { useSettings } from "./context/SettingsContext";
 import SiteHeader from "./components/SiteHeader";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthProvider from "./context/AuthProvider";
+import Loader from "./components/Loader";
 
 // GENERAL PAGES
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
-import AboutPage from './pages/AboutPage';
+import AboutPage from "./pages/AboutPage";
 
 // SIGNED-IN PAGES
 import UserInfoPage from "./pages/UserInfoPage";
-import MyListsPage from "./pages/MyListsPage";
-import ListEditorPage from "./pages/ListEditorPage";
-import ProgressLayout from './pages/ProgressLayout';
-import KanjiProgressPage from './pages/KanjiProgressPage';
-import KanjiDetailPage from './pages/KanjiDetailPage';
-import WordProgressPage from './pages/WordProgressPage';
+import ProgressLayout from "./pages/ProgressLayout";
+import KanjiProgressPage from "./pages/KanjiProgressPage";
+import KanjiDetailPage from "./pages/KanjiDetailPage";
+import WordProgressPage from "./pages/WordProgressPage";
 
-import PublicListsPage from "./pages/PublicListsPage";
+const MyListsPage = lazy(() => import("./pages/MyListsPage"));
+import ListEditorPage from "./pages/ListEditorPage";
+const PublicListsPage = lazy(() => import("./pages/PublicListsPage"));
 
 // FLASHCARD PAGES
 import StudyPage from "./pages/StudyPage";
 import SiteFooter from "./components/SiteFooter";
 
 const AppShell = () => {
-  const { wrapperClasses } = useSettings();   // e.g. "dark-theme jp-handwritten colorblind-levels-theme"
+  const { wrapperClasses } = useSettings(); // e.g. "dark-theme jp-handwritten colorblind-levels-theme"
 
   return (
     <div className={`page-wrapper ${wrapperClasses}`}>
       <SiteHeader />
       <main className="site-content">
-      <Routes>
+        <Suspense fallback={<Loader />}>
+          <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/about" element={<AboutPage />} />
 
-            {/* Everything inside here requires a signed-in user */}
             <Route element={<ProtectedRoute />}>
-            
               <Route path="/profile" element={<UserInfoPage />} />
               <Route path="/study" element={<StudyPage />} />
+
               <Route path="/lists" element={<MyListsPage />} />
+              <Route path="/lists/public" element={<PublicListsPage />} />
               <Route path="/lists/new" element={<ListEditorPage />} />
               <Route path="/lists/:id/edit" element={<ListEditorPage />} />
-              <Route path="/lists/public" element={<PublicListsPage />} />
-              
+
               <Route path="/progress" element={<ProgressLayout />}>
                 <Route index element={<Navigate to="words" replace />} />
                 <Route path="words" element={<WordProgressPage />} />
                 <Route path="kanji" element={<KanjiProgressPage />} />
                 <Route path="kanji/:character" element={<KanjiDetailPage />} />
               </Route>
-              
             </Route>
-            
           </Routes>
+        </Suspense>
       </main>
       <SiteFooter />
     </div>
@@ -66,12 +67,11 @@ const AppShell = () => {
 };
 
 const App = () => {
-
   return (
     <SettingsProvider>
       <AuthProvider>
-      <AppShell />
-    </AuthProvider>
+        <AppShell />
+      </AuthProvider>
     </SettingsProvider>
   );
 };

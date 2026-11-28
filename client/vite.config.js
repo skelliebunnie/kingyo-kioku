@@ -7,5 +7,26 @@ export default defineConfig({
   server: {
     host: true,
     proxy: { "/api": "http://127.0.0.1:3000" }
-  }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+        
+          if (
+            id.includes("/react/") ||
+            id.includes("/react-dom/") ||
+            id.includes("/react-router/")
+          ) {
+            return "react";
+          }
+        
+          if (id.includes("/recharts/")) return "charts";
+          if (id.includes("/react-markdown/")) return "markdown";
+          if (id.includes("/react-hot-toast/")) return "hot-toast";
+        }
+      },
+    },
+  },
 })
