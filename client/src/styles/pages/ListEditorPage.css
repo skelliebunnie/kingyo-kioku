@@ -88,8 +88,9 @@
   cursor: pointer;
 }
 
-.listeditor__check {
+.listeditor__form .listeditor__check {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 0.5rem;
 }

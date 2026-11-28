@@ -21,6 +21,8 @@ import KanjiProgressPage from './pages/KanjiProgressPage';
 import KanjiDetailPage from './pages/KanjiDetailPage';
 import WordProgressPage from './pages/WordProgressPage';
 
+import PublicListsPage from "./pages/PublicListsPage";
+
 // FLASHCARD PAGES
 import StudyPage from "./pages/StudyPage";
 import SiteFooter from "./components/SiteFooter";
@@ -45,6 +47,7 @@ const AppShell = () => {
               <Route path="/lists" element={<MyListsPage />} />
               <Route path="/lists/new" element={<ListEditorPage />} />
               <Route path="/lists/:id/edit" element={<ListEditorPage />} />
+              <Route path="/lists/public" element={<PublicListsPage />} />
               
               <Route path="/progress" element={<ProgressLayout />}>
                 <Route index element={<Navigate to="words" replace />} />

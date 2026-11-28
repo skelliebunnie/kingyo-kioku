@@ -47,6 +47,7 @@ function ListEditorForm({ listId, initial }) {
 
   const [name, setName] = useState(initial?.set.name ?? "");
   const [description, setDescription] = useState(initial?.set.description ?? "");
+  const [isPublic, setIsPublic] = useState(initial?.set.public ?? false);
   const [words, setWords] = useState(initial?.words ?? []);
   const [activate, setActivate] = useState(true); // new lists only: start studying it right away
   const [saving, setSaving] = useState(false);
@@ -71,7 +72,8 @@ function ListEditorForm({ listId, initial }) {
     setSaving(true);
     setError("");
     setSaved(false);
-    const payload = { name: name.trim(), description: description.trim(), wordIds: words.map((w) => w.id) };
+    const payload = { name: name.trim(), description: description.trim(), isPublic, wordIds: words.map((w) => w.id) };
+    console.log(payload);
     try {
       if (editing) {
         const { data } = await api.put(`/sets/${listId}`, payload);
@@ -128,6 +130,11 @@ function ListEditorForm({ listId, initial }) {
             </ul>
           )}
         </div>
+        
+        <label className="listeditor__check">
+          <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+          Public? <small>List will be available for other users to study.</small>
+        </label>
 
         {!editing && (
           <label className="listeditor__check">

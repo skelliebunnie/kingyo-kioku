@@ -14,7 +14,6 @@ export default function OptionsMenu({ floating = false, align = "right", mobile 
   const wrapRef = useRef(null);
   const buttonRef = useRef(null);
   const id = useId();
-  console.log(levelsTheme);
 
   // Close on Escape (returning focus to the button) or on a click outside the menu.
   useEffect(() => {

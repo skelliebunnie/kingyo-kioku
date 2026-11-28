@@ -8,18 +8,85 @@ import { requireAuth } from '../middleware/auth.js';
 const router = Router();
 router.use(requireAuth);
 
+const MAX_LISTS = 50; // per user
+const MAX_WORDS = 2000; // per list
+
+const listSummary = (set, wordCount) => ({
+  id: set.id,
+  name: set.name,
+  description: set.description,
+  kind: set.kind || "custom",
+  isPublic: Boolean(set.is_public),
+  ownerId: set.owner_id,
+  canEdit: Boolean(set.can_edit),
+  wordCount,
+});
+
 async function listSets(userId) {
-  const [rows] = await pool.query(
-    `SELECT s.id, s.name, s.description, s.kind, s.\`public\` AS is_public,
-            (uas.user_id IS NOT NULL) AS active,
-            (SELECT COUNT(*) FROM set_words sw
-              WHERE sw.set_id = s.id
-                AND EXISTS (SELECT 1 FROM sentence_words x WHERE x.word_id = sw.word_id)) AS word_count
+  const [sets] = await pool.query(
+    `SELECT s.id, s.name, s.description, s.kind, s.is_public,
+            s.owner_id,
+            (s.owner_id = ?) AS can_edit,
+            EXISTS (
+              SELECT 1
+              FROM user_active_sets uas
+              WHERE uas.user_id = ? AND uas.set_id = s.id
+            ) AS active
      FROM sets s
-     LEFT JOIN user_active_sets uas ON uas.set_id = s.id AND uas.user_id = ?
-     WHERE s.owner_id IS NULL OR s.owner_id = ?
-     ORDER BY ${SET_ORDER_SQL}`,
-    [userId, userId]
+     WHERE s.kind = 'custom'
+       AND (
+         s.owner_id = ?
+         OR EXISTS (
+           SELECT 1
+           FROM user_set_collections usc
+           WHERE usc.user_id = ? AND usc.set_id = s.id
+         )
+       )
+     GROUP BY s.id
+     ORDER BY can_edit DESC, s.name ASC`,
+    [userId, userId, userId, userId]
+  );
+
+  const results = [];
+  for (const set of sets) {
+    const [[count]] = await pool.query(
+      "SELECT COUNT(*) AS word_count FROM set_words WHERE set_id = ?",
+      [set.id]
+    );
+
+    results.push(listSummary(set, Number(count.word_count)));
+  }
+
+  return results;
+}
+
+async function listPublicSets(userId) {
+  const [rows] = await pool.query(
+    `SELECT s.id, s.name, s.description, s.kind, s.is_public,
+      (uas.user_id IS NOT NULL) AS active,
+      (SELECT COUNT(*)
+      FROM set_words sw
+      WHERE sw.set_id = s.id
+        AND EXISTS (
+          SELECT 1 FROM sentence_words x
+          WHERE x.word_id = sw.word_id
+        )) AS word_count
+      FROM sets s
+      LEFT JOIN user_active_sets uas
+          ON uas.set_id = s.id
+        AND uas.user_id = ?
+      WHERE s.kind = 'custom'
+      AND s.is_public = 1
+      AND s.owner_id IS NOT NULL
+      AND s.owner_id <> ?
+      AND NOT EXISTS (
+      SELECT 1
+      FROM user_set_collections usc
+      WHERE usc.set_id = s.id
+        AND usc.user_id = ?
+      )
+      ORDER BY s.name`,
+    [userId, userId, userId]
   );
   return rows.map((r) => ({
     id: r.id,
@@ -36,6 +103,13 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     res.json({ sets: await listSets(req.userId) });
+  })
+);
+
+router.get(
+  '/public',
+  asyncHandler(async (req, res) => {
+    res.json({ sets: await listPublicSets(req.userId) });
   })
 );
 
@@ -74,9 +148,6 @@ router.put(
 
 // ---- lists users create themselves ----
 
-const MAX_LISTS = 50; // per user
-const MAX_WORDS = 2000; // per list
-
 // Checks the body of a create/save request and returns it cleaned up.
 function parseList(body) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -85,12 +156,14 @@ function parseList(body) {
   const description = typeof body.description === 'string' ? body.description.trim() : '';
   if (description.length > 255) throw new HttpError(400, 'The description can be at most 255 characters');
 
+  const isPublic = typeof body.isPublic === 'boolean' ? body.isPublic : false;
+
   const { wordIds } = body;
   const validIds = Array.isArray(wordIds) && wordIds.every((id) => Number.isInteger(id) && id > 0);
   if (!validIds || wordIds.length === 0 || wordIds.length > MAX_WORDS)
     throw new HttpError(400, `Choose between 1 and ${MAX_WORDS} words`);
 
-  return { name, description: description || null, wordIds: [...new Set(wordIds)] };
+  return { name, description: description || null, isPublic, wordIds: [...new Set(wordIds)] };
 }
 
 async function assertWordsExist(wordIds) {
@@ -100,28 +173,20 @@ async function assertWordsExist(wordIds) {
 
 async function ownedList(listId, userId) {
   const [[set]] = await pool.query(
-    "SELECT id, name, description, `public` AS is_public FROM sets WHERE id = ? AND owner_id = ? AND kind = 'custom'",
+    "SELECT id, name, description, is_public FROM sets WHERE id = ? AND owner_id = ? AND kind = 'custom'",
     [listId, userId]
   );
   if (!set) throw new HttpError(404, 'List not found');
   return set;
 }
 
-const listSummary = (set, wordCount) => ({
-  id: set.id,
-  name: set.name,
-  description: set.description,
-  kind: 'custom',
-  isPublic: Boolean(set.is_public),
-  wordCount,
-});
-
-// Create a list. Body: { name, description?, wordIds: [...], activate? }
+// Create a list. Body: { name, description?, isPublic?, wordIds: [...], activate? }
 // With activate: true it's also switched on for studying right away.
+// With is_public: true it's available to other users to add to their own "collection" of lists for studying
 router.post(
   '/',
   asyncHandler(async (req, res) => {
-    const { name, description, wordIds } = parseList(req.body ?? {});
+    const { name, description, isPublic, wordIds } = parseList(req.body ?? {});
     const activate = req.body.activate === true;
     await assertWordsExist(wordIds);
 
@@ -132,13 +197,20 @@ router.post(
     let listId;
     try {
       await conn.beginTransaction();
-      const [made] = await conn.query("INSERT INTO sets (name, description, kind, owner_id) VALUES (?, ?, 'custom', ?)", [
+      const [made] = await conn.query("INSERT INTO sets (name, description, is_public, kind, owner_id) VALUES (?, ?, ?, 'custom', ?)", [
         name,
         description,
+        isPublic,
         req.userId,
       ]);
       listId = made.insertId;
       await conn.query('INSERT INTO set_words (set_id, word_id) VALUES ?', [wordIds.map((id) => [listId, id])]);
+      // Add the user's newly created set to their collection without changing
+      // collections for their other sets.
+      await conn.query(
+        'INSERT IGNORE INTO user_set_collections (user_id, set_id) VALUES (?, ?)',
+        [req.userId, listId]
+      );
       if (activate) await conn.query('INSERT IGNORE INTO user_active_sets (user_id, set_id) VALUES (?, ?)', [req.userId, listId]);
       await conn.commit();
     } catch (err) {
@@ -169,19 +241,19 @@ router.get(
   })
 );
 
-// Save changes to one of your own lists. Body: { name, description?, wordIds: [...] }  (the words replace the old ones)
+// Save changes to one of your own lists. Body: { name, description?, is_public?, wordIds: [...] }  (the words replace the old ones)
 router.put(
   '/:id',
   asyncHandler(async (req, res) => {
     const listId = parseId(req.params.id, 'list id');
     await ownedList(listId, req.userId);
-    const { name, description, wordIds } = parseList(req.body ?? {});
+    const { name, description, isPublic, wordIds } = parseList(req.body ?? {});
     await assertWordsExist(wordIds);
 
     const conn = await pool.getConnection();
     try {
       await conn.beginTransaction();
-      await conn.query('UPDATE sets SET name = ?, description = ? WHERE id = ? AND owner_id = ?', [name, description, listId, req.userId]);
+      await conn.query('UPDATE sets SET name = ?, description = ?, is_public = ? WHERE id = ? AND owner_id = ?', [name, description, isPublic, listId, req.userId]);
       await conn.query('DELETE FROM set_words WHERE set_id = ?', [listId]);
       await conn.query('INSERT INTO set_words (set_id, word_id) VALUES ?', [wordIds.map((id) => [listId, id])]);
       await conn.commit();
@@ -197,6 +269,35 @@ router.put(
   })
 );
 
+// Toggle whether one of the user's own lists is public.
+router.patch(
+  '/toggle-availability/:id',
+  asyncHandler(async (req, res) => {
+    const listId = parseId(req.params.id, 'list id');
+
+    if (typeof req.body?.isPublic !== 'boolean') {
+      throw new HttpError(400, 'isPublic must be a boolean');
+    }
+
+    const [result] = await pool.query(
+      `UPDATE sets
+       SET is_public = ?
+       WHERE id = ?
+         AND owner_id = ?
+         AND kind = 'custom'`,
+      [req.body.isPublic, listId, req.userId]
+    );
+
+    if (result.affectedRows === 0) {
+      throw new HttpError(404, 'List not found');
+    }
+
+    res.json({
+      set: await ownedList(listId, req.userId),
+    });
+  })
+);
+
 // Delete one of your own lists. Its word links and its "studying" switch go with it (foreign keys cascade).
 // Progress on the words themselves is kept: that belongs to the user and the word, not to the list.
 router.delete(
@@ -206,6 +307,66 @@ router.delete(
     const [result] = await pool.query("DELETE FROM sets WHERE id = ? AND owner_id = ? AND kind = 'custom'", [listId, req.userId]);
     if (result.affectedRows === 0) throw new HttpError(404, 'List not found'); // missing, someone else's, or a built-in list
     res.status(204).end();
+  })
+);
+
+// COLLECTION HANDLING
+router.post(
+  "/:id/collect",
+  asyncHandler(async (req, res) => {
+    const setId = req.params.id;
+
+    await pool.query(
+      `INSERT IGNORE INTO user_set_collections (user_id, set_id)
+       SELECT ?, s.id
+       FROM sets s
+       WHERE s.id = ?
+         AND s.owner_id <> ?
+         AND s.kind = 'custom'
+         AND s.is_public = 1`,
+      [req.userId, setId, req.userId]
+    );
+
+    res.status(204).end();
+  })
+);
+
+router.delete(
+  "/:id/collect",
+  asyncHandler(async (req, res) => {
+    const setId = Number(req.params.id);
+
+    if (!Number.isInteger(setId) || setId < 1) {
+      throw new HttpError(400, "Invalid list id");
+    }
+
+    const conn = await pool.getConnection();
+
+    try {
+      await conn.beginTransaction();
+
+      // Only remove the relationship for this user.
+      await conn.query(
+        `DELETE FROM user_set_collections
+         WHERE user_id = ? AND set_id = ?`,
+        [req.userId, setId]
+      );
+
+      // Stop collected sets from remaining active in this user's rotation.
+      await conn.query(
+        `DELETE FROM user_active_sets
+         WHERE user_id = ? AND set_id = ?`,
+        [req.userId, setId]
+      );
+
+      await conn.commit();
+      res.json({ success: true });
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
   })
 );
 

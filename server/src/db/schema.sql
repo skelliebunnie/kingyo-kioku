@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS sentences (
   source      ENUM('tatoeba','manual') NOT NULL DEFAULT 'tatoeba',
   ja          TEXT NOT NULL,
   en          TEXT NULL,
-  jlpt        TINYINT UNSIGNED NULL, -- JLPT 5-1 scale (5 = N5 easiest, 1 = N1 hardest)
+  jlpt        INT UNSIGNED NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_sentences_tatoeba (tatoeba_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -80,13 +80,22 @@ CREATE TABLE IF NOT EXISTS sets (
   name        VARCHAR(100) NOT NULL,
   description VARCHAR(255) NULL,
   kind        ENUM('system','custom') NOT NULL DEFAULT 'system',
-  `public`    TINYINT(1) NOT NULL DEFAULT 0,
+  is_public   TINYINT(1) NOT NULL DEFAULT 0,
   owner_id    INT UNSIGNED NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_sets_owner_name (owner_id, name),  -- one person can't have two lists with the same name (system sets have no owner)
   KEY idx_sets_owner (owner_id),
   CONSTRAINT fk_sets_owner FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS user_set_collections (
+  user_id INT UNSIGNED NOT NULL,
+  set_id INT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, set_id),
+  CONSTRAINT fk_collection_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_collection_set FOREIGN KEY (set_id) REFERENCES sets (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS set_words (

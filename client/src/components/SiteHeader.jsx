@@ -10,7 +10,7 @@ const Navbar = () => {
 	
   return (
     <header className="site-header">
-      <h1 className="site-title"><Link to="/"><span>金魚</span><img src="assets/goldfish.png" width="100" /><span>記憶</span></Link></h1>
+      <h1 className="site-title"><Link to="/"><span>金魚</span><img src="/assets/goldfish.png" width="100" /><span>記憶</span></Link></h1>
       <div className="nav-set">
       {user ? (
         <nav className="site-nav">
@@ -24,7 +24,7 @@ const Navbar = () => {
           
         </nav>
       ) : (
-        <Link to="/login"><LogIn /> Log in</Link>
+        <Link to="/login" className="icon-link"><LogIn /> Log in</Link>
       )}
       </div>
     </header>

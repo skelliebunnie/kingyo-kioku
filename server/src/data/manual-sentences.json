@@ -145,5 +145,26 @@
 		"word": "述語",
 		"target": "述語",
 		"reading": "じゅつご"
+	},
+	{
+		"ja": "魚鱗は魚の体表を保護する重要な役割を果たしています。",
+		"en": "Fish scales play an important role in protecting the surface of a fish's body.",
+		"word": "魚鱗",
+		"target": "魚鱗",
+		"reading": "ぎょりん"
+	},
+	{
+		"ja": "魚を調理する前に、魚鱗をしっかりと取り除くことが重要です。",
+		"en": "It is important to thoroughly remove the scales before cooking fish.",
+		"word": "魚鱗",
+		"target": "魚鱗",
+		"reading": "ぎょりん"
+	},
+	{
+		"ja": "この絵画では、魚鱗の質感が非常にリアルに描かれています。",
+		"en": "In this painting, the texture of the fish scales is rendered with great realism.",
+		"word": "魚鱗",
+		"target": "魚鱗",
+		"reading": "ぎょりん"
 	}
 ]

@@ -98,6 +98,19 @@ a.button {
 		}
 	}
 	
+	&.button__alert {
+		background: var(--accent-200);
+		border-color: var(--accent-400);
+		color: var(--neutral-900);
+		
+		&:hover,
+		&:active {
+			background: var(--accent-600);
+			border-color: var(--accent-300);
+			color: var(--neutral);
+		}
+	}
+	
 	&.button__info {
 		background: var(--secondary-500);
 		border-color: var(--secondary-600);
@@ -113,9 +126,10 @@ a.button {
 
 .tab-button {
 	padding: 0.35rem 1rem;
-	color: var(--neutral-700);
+	color: var(--primary-700);
 	text-decoration: none;
-	border: 1px solid color-mix(in srgb, var(--neutral-700) 50%, transparent);
+	border: 1px solid color-mix(in srgb, var(--primary-700) 50%, transparent);
+	background: var(--primary-50);
 	border-bottom-width: 4px;
 	border-radius: 999px;
 	display: flex;
