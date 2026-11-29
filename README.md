@@ -17,22 +17,27 @@ You can also *reset your stats* if you want to start with a clean slate!
 	
 ## Kanji Details
 ![Screenshot of study page](client/public/assets/screenshot_kanjidetail.png?raw=true)
+
 Want to <ins>learn more</ins> about a specific kanji? Just head to your **progress page**, view your lists by kanji, and click the one you want to review!
 
 You'll see **onyomi and kunyomi** as well as glosses, JLPT level, number of strokes, Grade level, and *frequency of use in the Mainichi Shinbun*. (This data comes from the [Kanji API](https://kanjiapi.dev))
 			
 ## Progress
 ![Screenshot of study page](client/public/assets/screenshot_progress.png?raw=true)
+
 See <ins>how well</ins> you know the kanji and words you're learning in a single grid! Sort alphabetically, by least known first, or by most known first and switch between lists and words VS kanji to understand where you are in your journey.
 			
 ## Lists
 ![Screenshot of study page](client/public/assets/screenshot_lists.png?raw=true)
+
 <ins>Create</ins> your own lists, make them public so other users can study with them, or use a list someone else has made!
 			
 ## Public Lists
 ![Screenshot of study page](client/public/assets/screenshot_publiclists.png?raw=true)
+
 <ins>Copying</ins> a publicized list will create a new list in your collection, allowing you to **edit** (and delete) the copy. Or, simply add the list to your collection - which let's you get all the updates the original author makes to the list!
 			
 ## Options
 ![Screenshot of study page](client/public/assets/screenshot_options.png?raw=true)
+
 Want to <ins>try a different look/feel</ins> for the site, or need "colorblind" options for the kanji/word level colors? Check out the options panel! Here you can set the **theme**, **"levels" color palette**, and even toggle a **"handwritten Japanese" font** and whether or not to show the *English translation* of sentences on the flash cards!
