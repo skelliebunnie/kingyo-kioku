@@ -92,6 +92,7 @@
     color: var(--neutral-900);
   }
   
+  .button__warn,
   .button__info {
     color: var(--neutral-900) !important;
   }
@@ -293,6 +294,7 @@
 	.site-header {
 		background: var(--primary-100);
     
+    .site-title a,
     a {
       color: var(--accent-600);
     }
@@ -316,7 +318,7 @@
   }
 	
 	.history__container {
-		background: var(--secondary-200);
+		background: var(--secondary-50);
 	}
   
   .user-menu .icon-link {
@@ -456,7 +458,7 @@
   
   .site-footer {
     background: var(--secondary-300);
-    color: var(--neutral);
+    color: var(--neutral-900);
     
     a {
       color: var(--secondary-600);

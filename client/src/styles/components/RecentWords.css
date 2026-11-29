@@ -3,7 +3,13 @@
 .history__container {
   position: relative;
   background: var(--secondary-100);
-  padding: 0.5rem 2rem 0.5rem 1rem;
+  padding: 0 2rem 0 1rem;
+  
+  h2 {
+    border-bottom: 0;
+    color: var(--accent-200);
+    opacity: 0.5;
+  }
   
   .clear {
     position: absolute;
@@ -26,7 +32,7 @@
   gap: 0.5rem;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0.5rem 0.25rem;
   overflow: hidden;
 }
 
@@ -116,7 +122,7 @@
 }
 
 .recent__item[aria-expanded="true"] {
-  box-shadow: 0 0 0 2px currentColor;
+  box-shadow: 2px 2px 4px currentColor, -2px 2px 4px currentColor;
 }
 
 /* The dropdown: sits just under the bar, lined up with the chip that opened it. */
