@@ -21,7 +21,7 @@
 //
 // `open` is { id, left } or null: which entry is open, and the chip's left offset in px so the
 // panel lines up under it. The parent owns it, so it can open the newest answer by itself.
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 
 import AnswerDetails from "./AnswerDetails";
@@ -35,8 +35,47 @@ export default function RecentWords({
   onClear,
 }) {
   const wrapRef = useRef(null);
+  const measureRef = useRef(null);
+  const [visibleCount, setVisibleCount] = useState(10);
   const panelId = useId();
   const openEntry = open ? entries.find((e) => e.id === open.id) : null;
+  
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const measure = measureRef.current;
+
+    if (!wrap || !measure) return;
+
+    function calculateVisibleCount() {
+      const availableWidth = wrap.clientWidth;
+      const items = [...measure.children];
+      const gap = parseFloat(getComputedStyle(measure).columnGap) || 0;
+
+      let usedWidth = 0;
+      let count = 0;
+
+      for (const item of items) {
+        if (count >= 10) break;
+
+        const itemWidth = item.getBoundingClientRect().width;
+        const addedWidth = itemWidth + (count > 0 ? gap : 0);
+
+        if (usedWidth + addedWidth > availableWidth) break;
+
+        usedWidth += addedWidth;
+        count++;
+      }
+
+      setVisibleCount(count);
+    }
+
+    calculateVisibleCount();
+
+    const observer = new ResizeObserver(calculateVisibleCount);
+    observer.observe(wrap);
+
+    return () => observer.disconnect();
+  }, [entries]);
 
   // Close on Escape, or on a click outside the bar and its panel.
   useEffect(() => {
@@ -56,19 +95,39 @@ export default function RecentWords({
       <div className="recent-wrap" ref={wrapRef}>
         {entries.length > 0 && (
           <>
-            <ol className="recent" aria-label="Recent answers">
-              {entries.map((entry) => {
+           {/* Invisible copy used only to measure intrinsic item widths */}
+            <ol
+              ref={measureRef}
+              className="recent recent--measure"
+              aria-hidden="true"
+            >
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <div className="recent__item">
+                    <div className="recent__word" lang="ja">
+                      {entry.surface}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            
+            <ol className="recent" aria-label="Recent answers" data-visible={visibleCount}>
+              {entries.slice(0, visibleCount).map((entry) => {
                 const isOpen = openEntry?.id === entry.id;
+
                 return (
                   <li key={entry.id}>
                     <div
-                      className={`recent__item ${entry.correct ? "is-correct" : "is-wrong"}`}
-                      aria-expanded={false}
+                      className={`recent__item ${
+                        entry.correct ? "is-correct" : "is-wrong"
+                      }`}
+                      aria-expanded={isOpen}
                       aria-controls={isOpen ? panelId : undefined}
-                      onClick={(e) =>
+                      onClick={(event) =>
                         onToggle(
                           entry.id,
-                          e.currentTarget.parentElement.offsetLeft,
+                          event.currentTarget.parentElement.offsetLeft,
                         )
                       }
                     >

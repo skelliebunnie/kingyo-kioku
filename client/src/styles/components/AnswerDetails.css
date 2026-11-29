@@ -4,6 +4,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
+  
+  & .sentence::after,
+  & .sentence__target::after {
+    display: none;
+  }
 }
 
 .answer p {

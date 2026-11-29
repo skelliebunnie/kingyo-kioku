@@ -3,7 +3,7 @@
 .history__container {
   position: relative;
   background: var(--secondary-100);
-  padding: 0 3rem 0 1rem;
+  padding: 0.5rem 2rem 0.5rem 1rem;
   
   .clear {
     position: absolute;
@@ -15,60 +15,35 @@
 }
 
 .recent-wrap {
-  position: relative; /* the dropdown panel is positioned against this */
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 120px;
-  
-  .sentence:after { display: none; }
-  
-  .sentence .sentence__target {
-    font-weight: bold;
-    
-    &:after { display: none; }
-  }
+  width: calc(100% - 2rem);
+  min-width: 0;
+  overflow: hidden;
 }
 
-/* .recent-wrap::after {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: 80px;
-  content: "";
-  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--secondary-100) 75%, transparent) 25%, var(--secondary-100));
-} */
-
-/* One row, never wraps. Items keep their natural size, so when the row is full the oldest
-   ones on the right are clipped. Ten compact chips fit comfortably in a 1280px-wide layout. */
 .recent {
   display: flex;
-  gap: 0.4rem;
-  margin: 0.5rem auto;
-  padding: 0;
-  min-height: 2.5rem; /* reserved, so the page doesn't jump when the first answer arrives */
+  flex-wrap: nowrap;
+  gap: 0.5rem;
   list-style: none;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
-  width: calc(100vw - 4rem);
 }
 
-.recent li {
-  flex: 0 0 auto;
-  width: calc(50% - 0.25rem);
+.recent > li {
+  flex: 1 0 auto;
+  min-width: 20ch;
 }
 
-@media (min-width: 768px) {
-  .recent li {
-    width: calc(33% - 0.1rem);
-  }
+.recent__item {
+  box-sizing: border-box;
+  min-width: 20ch;
 }
 
-@media (min-width: 1280px) {
-  .recent li {
-    width: calc(10% - 0.4rem);
-  }
+.recent__word {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .recent__item {
@@ -191,4 +166,15 @@
   .recent__item .recent__word {
     font-size: 1.5rem;
   }
+}
+
+/* Used only for measuring item widths. */
+.recent--measure {
+  position: absolute;
+  left: -100000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  width: max-content;
+  overflow: visible;
 }

@@ -3,6 +3,14 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  width: 90%;
+  margin: 1rem auto 2rem;
+}
+
+@media (min-width: 1280px) {
+  .kanji-detail {
+    width: 60%;
+  }
 }
 
 .kanji-detail__back {

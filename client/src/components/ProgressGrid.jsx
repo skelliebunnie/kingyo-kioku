@@ -21,7 +21,7 @@ export default function ProgressGrid({ items, variant = "word", onSelect, label 
       {items.map((item) => {
         const to =
           item.to ??
-          (variant === "kanji" ? { pathname: `/progress/kanji/${encodeURIComponent(item.label)}`, search } : null);
+          (variant === "kanji" ? { pathname: `/kanji/${encodeURIComponent(item.label)}`, search } : null);
         const common = {
           className: "pgrid__cell",
           style: { "--cell-bg": levelColor(item.level), "--cell-fg": levelTextColor(item.level) },

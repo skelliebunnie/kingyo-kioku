@@ -17,6 +17,21 @@
   opacity: 0.75;
 }
 
+.profile__level {
+  .nav {
+    list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .profile__level .nav { flex-direction: row; }
+}
+
 .profile__level-number {
   margin: 0 0 0.5rem;
   font-size: 1.75rem;
@@ -73,14 +88,6 @@
   padding: 0.5rem 1rem;
   font: inherit;
   cursor: pointer;
-}
-
-.nav {
-  list-style-type: none;
-  display: flex;
-  gap: 1rem;
-  margin: 1rem 0 0;
-  padding: 0;
 }
 
 .actions {

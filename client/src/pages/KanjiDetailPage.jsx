@@ -18,8 +18,10 @@ function formatGrade(grade) {
 }
 
 export default function KanjiDetailPage() {
+  const location = useLocation();
   const { character } = useParams(); // e.g. "日"
-  const { search } = useLocation();
+  const { search } = location;
+  const fromSearch = location.state?.fromSearch === true;
   const [result, setResult] = useState(null);
 
   useEffect(() => {
@@ -39,8 +41,16 @@ export default function KanjiDetailPage() {
 
   return (
     <div className="kanji-detail">
-      <Link className="kanji-detail__back" to={{ pathname: "/progress/kanji", search }}>
-        <ChevronLeft size={18} /> All kanji
+      <Link
+        className="kanji-detail__back"
+        to={
+          fromSearch
+            ? "/search"
+            : { pathname: "/progress/kanji", search }
+        }
+      >
+        <ChevronLeft size={18} />
+        {fromSearch ? "Back to search" : "Kanji Progress"}
       </Link>
 
       {!ready ? (

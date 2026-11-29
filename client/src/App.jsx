@@ -18,6 +18,7 @@ import AboutPage from "./pages/AboutPage";
 import UserInfoPage from "./pages/UserInfoPage";
 import ProgressLayout from "./pages/ProgressLayout";
 import KanjiProgressPage from "./pages/KanjiProgressPage";
+import KanjiSearchPage from "./pages/KanjiSearchPage";
 import KanjiDetailPage from "./pages/KanjiDetailPage";
 import WordProgressPage from "./pages/WordProgressPage";
 
@@ -41,6 +42,7 @@ const AppShell = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/search" element={<KanjiSearchPage />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<UserInfoPage />} />
@@ -55,8 +57,8 @@ const AppShell = () => {
                 <Route index element={<Navigate to="words" replace />} />
                 <Route path="words" element={<WordProgressPage />} />
                 <Route path="kanji" element={<KanjiProgressPage />} />
-                <Route path="kanji/:character" element={<KanjiDetailPage />} />
               </Route>
+              <Route path="/kanji/:character" element={<KanjiDetailPage />} />
             </Route>
           </Routes>
         </Suspense>

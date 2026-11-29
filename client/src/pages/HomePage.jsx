@@ -3,7 +3,7 @@ const HomePage = () => {
 		<>
 		<div className="wrapper">
 			<h2 className="welcome">Welcome to Kingyo Kioku - Goldfish Memory!</h2>
-			<p><strong>Kingyo Kioku</strong> is an "endless srs" flashcard app that let's you review as many cards as you want for as long as you want. Cards will only "level up" if they're "due" rather than every time you see them, so you still get the SRS aspect while being able to review for as long as you want.</p>
+			<p><strong>Kingyo Kioku</strong> is an "endless srs" flashcard app for studying <mark>Kanji Reading</mark>. You can review as many cards as you want for as long as you want. Cards will only "level up" if they're "due" rather than every time you see them, so you still get the SRS aspect while being able to review for as long as you want.</p>
 			<figure className="card reverse">
 				<img src="assets/screenshot_study2.png" alt="Screenshot of the study page" />
 				<figcaption>
@@ -55,6 +55,13 @@ const HomePage = () => {
 				</figcaption>
 			</figure>
 			
+			<figure className="card">
+				<img src="assets/screenshot_options.png" alt="Screenshot of the options panel" />
+				<figcaption>
+					<h4>Options</h4>
+					<p>Want to <mark>try a different look/feel</mark> for the site, or need "colorblind" options for the kanji/word level colors? Check out the options panel! Here you can set the <strong>theme</strong>, <strong>"levels" color palette</strong>, and even toggle a <strong>"handwritten Japanese" font</strong> and whether or not to show the <em>English translation</em> of sentences on the flash cards!</p>
+				</figcaption>
+			</figure>
 			
 		</div>
 		</>
