@@ -81,7 +81,8 @@ export default function KanjiSearchPage() {
           />
         </div>
       </fieldset>
-
+    
+      <div className="wrapper col-2">
       <fieldset className="kanji-search__filter">
         <label>
           <input
@@ -103,6 +104,13 @@ export default function KanjiSearchPage() {
           Show all
         </label>
       </fieldset>
+        <small>
+          Details for kanji without sentences can be viewed, but the kanji
+          cannot be added to any lists. If you find a kanji without any
+          sentences that you'd like to study, please contact the site admin to
+          request an update.
+        </small>
+      </div>
 
       {trimmed && !ready && <p className="kanji-search__note">Searching…</p>}
 

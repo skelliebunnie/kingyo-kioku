@@ -2,37 +2,39 @@
   --transition: all 0.3s ease-in-out;
   
 	--neutral: #f9f8f5;
-	--red: #ff3a20;
-	--green: #edf060;
+	--red: #fa0e70;
+	--green: #b1ee22;
 	
-  --neutral-50: #f7f7f7;
-	--neutral-100: #e8e7e3;
-  --neutral-200: #d1cfc7;
-  --neutral-300: #bab6ab;
-  --neutral-400: #a69f8c;
-  --neutral-500: #93896c;
-  --neutral-600: #786f54;
-  --neutral-700: #5c543d;
-  --neutral-800: #3e3928;
-  --neutral-900: #201d13;
+  --neutral-50: #f9f8f5;
+  --neutral-100: #e9e8e6;
+  --neutral-200: #cccccc;
+  --neutral-300: #b0b0b0;
+  --neutral-400: #969696;
+  --neutral-500: #797979;
+  --neutral-600: #616161;
+  --neutral-700: #494949;
+  --neutral-800: #323232;
+  --neutral-900: #1b1b1b;
 	
-	--red-100: #fad6d1;
-  --red-200: #f6aca2;
-  --red-300: #f48171;
-  --red-400: #f25540;
-  --red-500: #f2280d;
-  --red-600: #c41e08;
-  --red-700: #951504;
-  --red-800: #650d01;
-  --red-900: #330600;
-	
-	--green-100: #f5f6d5;
-  --green-200: #ecedab;
-  --green-300: #e5e77e;
-  --green-400: #dfe151;
-  --green-500: #d9dd22;
-  --green-600: #b0b319;
-  --green-700: #868811;
-  --green-800: #5b5c0a;
-  --green-900: #2e2f04;
+	--red-50: #ffecef;
+  --red-100: #ffdde3;
+  --red-200: #febac7;
+  --red-300: #fe8fa9;
+  --red-400: #fd628d;
+  --red-500: #fa0e70;
+  --red-600: #c80958;
+  --red-700: #970541;
+  --red-800: #6d022d;
+  --red-900: #420118;
+  
+  --green-50: #e6ffc9;
+  --green-100: #cbff77;
+  --green-200: #b1ee22;
+  --green-300: #97cc1c;
+  --green-400: #7fac15;
+  --green-500: #6a9010;
+  --green-600: #53720a;
+  --green-700: #3d5506;
+  --green-800: #293a03;
+  --green-900: #162101;
 }

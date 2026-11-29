@@ -183,8 +183,8 @@
 }
 
 .kanji-detail__word-written {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  /* font-weight: 600; */
 }
 
 .kanji-detail__word-reading {

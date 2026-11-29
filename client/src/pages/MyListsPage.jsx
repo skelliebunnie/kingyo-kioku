@@ -193,7 +193,7 @@ export default function MyListsPage() {
                       </button>
                       <button
                         type="button"
-                        className="button__warn"
+                        className="button button__warn"
                         onClick={() => setConfirmingId(null)}
                         disabled={deleting}
                         autoFocus
@@ -228,7 +228,7 @@ export default function MyListsPage() {
 
                       <button
                         type="button"
-                        className="button__warn"
+                        className="button button__warn"
                         onClick={() => askToDelete(list.id)}
                         aria-label={`Delete ${list.name}`}
                       >
@@ -242,7 +242,7 @@ export default function MyListsPage() {
                       <span className="lists__owner">Public list</span>
                       <button
                         type="button"
-                        className="button__warn"
+                        className="button button__warn"
                         onClick={() => removeFromCollection(list)}
                         disabled={removingId === list.id}
                         aria-label={`Remove ${list.name} from my collection`}

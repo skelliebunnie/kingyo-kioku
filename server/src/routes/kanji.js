@@ -18,7 +18,6 @@ router.get(
     if (query.length > 100) throw new HttpError(400, 'Search is too long');
 
     const pattern = `%${escapeLike(query)}%`;
-    console.log(req.query);
     
     const withSentencesOnly =
       String(req.query.withSentencesOnly ?? "true").toLowerCase() === "true";

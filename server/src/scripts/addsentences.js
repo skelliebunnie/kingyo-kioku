@@ -132,7 +132,7 @@ for (const [i, e] of entries.entries()) {
   }
 }
 
-console.log(`${added} added or updated, ${already} already present`);
+console.log(`${added} sentences added or updated, ${already} sentences already present`);
 if (problems.length) {
   console.error(`${problems.length} problem(s), not added:\n  ${problems.join('\n  ')}`);
   process.exitCode = 1;

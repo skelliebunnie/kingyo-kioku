@@ -81,7 +81,7 @@ router.post(
 
       await conn.commit();
       res.json({ success: true });
-      console.log({userId : req.userId});
+      // console.log({userId : req.userId});
     } catch (err) {
       await conn.rollback();
       throw err;

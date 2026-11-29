@@ -57,6 +57,7 @@ const shouldAutoOpen = (entry) => false;
 
 export default function StudyPage() {
   const { user: authUser, refresh } = useAuth();
+  
   const { showTranslation } = useSettings();
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "empty" | "error"
   const [emptyReason, setEmptyReason] = useState(null);
@@ -69,8 +70,9 @@ export default function StudyPage() {
   const [recent, setRecent] = useState([]); // latest answers, newest first
   const [open, setOpen] = useState(null); // { id, left } of the answer whose details are showing
   const [xpToast, setXpToast] = useState(null); // the floating "+N XP" pop-up, or null
-  
   const [totalXP, setTotalXP] = useState(null); // XP/level as of the latest answer
+  
+  const setPickerRef = useRef(null);
   
   // XP bar: the signed-in user's progress at load, then whatever the server reports after each answer.
   const userXP =
@@ -107,6 +109,32 @@ export default function StudyPage() {
     setRecent(loadRecentAnswers(authUser?.id));
     setOpen(null);
   }, [authUser?.id]);
+  
+  // Close when clicking outside the button and SetPicker panel.
+  useEffect(() => {
+    if (!showLists) return;
+
+    function closeOnOutsideClick(event) {
+      if (
+        setPickerRef.current &&
+        !setPickerRef.current.contains(event.target)
+      ) {
+        setShowLists(false);
+      }
+    }
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setShowLists(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showLists]);
 
   // Fill the recent-answers bar from history so it survives reloads and navigating away.
   // 2026.11.29 removed this to use localStorage, so new sessions are "fresh starts"
@@ -314,10 +342,10 @@ export default function StudyPage() {
             </p>
           )}
           <div className="flash__actions">
-            <button type="submit" className="button__success" disabled={submitting || !guess.trim()}>
+            <button type="submit" className="button button__success" disabled={submitting || !guess.trim()}>
               Check
             </button>
-            <button type="button" className="button__warn" onClick={() => submitAnswer(GIVE_UP)} disabled={submitting}>
+            <button type="button" className="button button__warn" onClick={() => submitAnswer(GIVE_UP)} disabled={submitting}>
               I don't know
             </button>
           </div>
@@ -331,10 +359,18 @@ export default function StudyPage() {
             <strong>Current Session:</strong> 
             <p><span className="correct">{session ? session.correct : 0} correct </span> / <span className="seen">{session ? session.answered : 0} seen</span></p>
           </div>
-          <button type="button" className="button__info" aria-expanded={showLists} onClick={() => setShowLists((v) => !v)}>
-              Word lists
+          <div ref={setPickerRef}>
+          <button
+            type="button"
+            className="button__info"
+            aria-expanded={showLists}
+            onClick={() => setShowLists((visible) => !visible)}
+          >
+            Word lists
           </button>
+
           {showLists && <SetPicker onSaved={handleListsSaved} />}
+        </div>
         </div>
       </footer>
     </>

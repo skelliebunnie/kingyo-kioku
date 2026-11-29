@@ -6,6 +6,7 @@
 
   h1.site-title {
     margin: 0;
+    border-bottom: 0;
   }
 
   .site-title a {

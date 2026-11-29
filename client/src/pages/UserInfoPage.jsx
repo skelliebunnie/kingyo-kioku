@@ -109,7 +109,7 @@ export default function UserInfoPage() {
 			<div className="actions">
 				<button
 						type="button"
-						className="button__warn"
+						className="button button__warn"
 						onClick={resetStats}
 						disabled={resetting}
 				>

@@ -103,7 +103,7 @@ try {
     }
   }
 
-  console.log(`${added} added, ${updated} updated`);
+  console.log(`${added} words added, ${updated} words updated`);
   if (problems.length) {
     console.error(`${problems.length} problem(s), not added:\n  ${problems.join('\n  ')}`);
     process.exitCode = 1;

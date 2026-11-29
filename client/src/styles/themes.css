@@ -111,16 +111,16 @@
 	--secondary: #4b4563;
 	--accent: #5a4269;
   
-  --neutral-900: #f7f7f7;
-	--neutral-800: #e8e7e3;
-  --neutral-700: #d1cfc7;
-  --neutral-600: #bab6ab;
-  --neutral-500: #a69f8c;
-  --neutral-400: #93896c;
-  --neutral-300: #786f54;
-  --neutral-200: #5c543d;
-  --neutral-100: #3e3928;
-  --neutral-50: #201d13;
+  --neutral-900: #f9f8f5;
+  --neutral-800: #e9e8e6;
+  --neutral-700: #cccccc;
+  --neutral-600: #b0b0b0;
+  --neutral-500: #969696;
+  --neutral-400: #797979;
+  --neutral-300: #616161;
+  --neutral-200: #494949;
+  --neutral-100: #323232;
+  --neutral-50: #1b1b1b;
 	
 	--primary-50: #f0f1f2;
   --primary-100: #e2e2e5;
@@ -132,7 +132,6 @@
   --primary-700: #48424d;
   --primary-800: #302d36;
   --primary-900: #1c1b22;
-  --primary-950: #101115;
   
   --secondary-50: #f1f0f4;
   --secondary-100: #e5e5eb;
@@ -144,7 +143,6 @@
   --secondary-700: #4b4563;
   --secondary-800: #343046;
   --secondary-900: #1c1a28;
-  --secondary-950: #110f1a;
   
   --accent-50: #f5f3f7;
   --accent-100: #e9e3ee;
@@ -156,7 +154,6 @@
   --accent-700: #5a4269;
   --accent-800: #3d2c48;
   --accent-900: #25192c;
-  --accent-950: #160e1b;
   
   &.default-lvl-theme {
     --level-0: #860000; /* unseen */
@@ -165,6 +162,15 @@
     --level-3: #fc9700;
     --level-4: #00b80f;
     --level-5: #00790a;
+  }
+  
+  .site-content {
+    h1, h2, h3,
+    h4, h5, h6 {
+      color: var(--accent-100);
+    }
+    
+    h1, h2 { border-bottom: 0; }
   }
   
   a {
@@ -191,13 +197,16 @@
   
   .tab-button,
   .button.button__alert,
-  .button.button__success,
   .button.button__warn {
-    color: var(--neutral-50);
+    color: var(--neutral);
+  }
+  
+  .button.button__success {
+    color: var(--neutral-100);
   }
 	
-	.recent-wrap {
-		background: var(--neutral-100);
+	.history__container {
+		background: var(--neutral-200);
 	}
   
   .answer .info .wrong-guess { color: var(--red-300); }
@@ -259,9 +268,10 @@
   }
 	
 	.site-header {
-		background: var(--primary-200);
+		background: var(--primary-100);
     
     a,
+    .user-menu,
     .site-title a {
       color: var(--accent-600);
     }
@@ -278,10 +288,14 @@
   
   .button.button__warn {
     color: var(--neutral-900);
+    
+    &:hover {
+      color: var(--neutral);
+    }
   }
 	
-	.recent-wrap {
-		background: var(--neutral-100);
+	.history__container {
+		background: var(--secondary-200);
 	}
 }
 

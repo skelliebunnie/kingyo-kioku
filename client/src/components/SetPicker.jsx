@@ -69,9 +69,10 @@ export default function SetPicker({ onSaved }) {
 
 			{error && <p role="alert">{error}</p>}
 
-			<button type="button" className="button__success" onClick={save} disabled={saving || selected.size === 0}>
+			<button type="button" className="button button__success" onClick={save} disabled={saving || selected.size === 0}>
 				{saving ? "Saving…" : "Save word lists"}
 			</button>
+			<small>Closing the panel without saving will <strong>not</strong> update active lists.</small>
 		</div>
 	);
 }

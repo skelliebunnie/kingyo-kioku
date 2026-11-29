@@ -32,7 +32,9 @@
 	
 	.kanji-search__filter {
 		display: flex;
+		flex-direction: column;
 		gap: 0.25rem;
+		padding: 0 0 1rem;
 		
 		label > input {
 			margin-right: 0.25rem;
@@ -66,16 +68,6 @@
 			transition: all 0.2s ease-in-out;
 			cursor: pointer;
 		}
-		
-		/* &::after {
-			content: attr(data-jlpt);
-			position: absolute;
-			top: -0.75rem;
-			right: 0.5rem;
-			background: var(--neutral-50);
-			padding: 0 4px;
-			border-radius: 8px;
-		} */
 	}
 	
 	.kanji-search__character {

@@ -7,11 +7,11 @@
   position: absolute;
   bottom: 4rem;
   right: 0.5rem;
-  background: var(--primary-200);
+  background: var(--primary-100);
   padding: 0.5rem 1rem;
   border-radius: 8px;
   
-  .dark & {
+  .dark-theme & {
     background: var(--primary-700);
   }
 }
