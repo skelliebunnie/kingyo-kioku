@@ -4,6 +4,10 @@
 	color: var(--neutral);
 	text-align: center;
 	
+	h1.site-title {
+		margin: 0;
+	}
+	
 	.site-title a {
 		display: flex;
 		align-items: center;
@@ -12,7 +16,7 @@
 		font-family: "Zen Kurenaido", cursive;
 		font-weight: normal;
 		font-size: 3rem;
-		color: inherit;
+		color: var(--neutral);
 		text-decoration: none;
 		border: 0;
 	}

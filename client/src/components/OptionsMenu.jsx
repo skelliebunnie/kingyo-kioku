@@ -53,9 +53,12 @@ export default function OptionsMenu({ floating = false, align = "right", mobile 
           <fieldset className="options__group">
             <legend>Theme</legend>
             {themes.map((t) => (
-              <label key={t.id} className="options__choice">
-                <input type="radio" name={`${t.id}`} value={t.id} checked={theme === t.id} onChange={() => setTheme(t.id)} />
-                {t.label}
+              <label key={t.id} className={`options__choice ${t.id}`}>
+                <span>
+                  <input type="radio" name={`${t.id}`} value={t.id} checked={theme === t.id} onChange={() => setTheme(t.id)} />
+                  {t.label} 
+                </span>
+                <div className="theme__gradient"></div>
               </label>
             ))}
           </fieldset>
@@ -63,9 +66,12 @@ export default function OptionsMenu({ floating = false, align = "right", mobile 
           <fieldset className="options__group">
             <legend>Kanji/Word Levels Theme</legend>
             {levelsThemes.map((t) => (
-              <label key={t.id} className="options__choice">
-                <input type="radio" name={`${t.id}`} value={t.id} checked={levelsTheme === t.id} onChange={() => setLevelsTheme(t.id)} />
-                {t.label}
+              <label key={t.id} className={`options__choice ${t.id}`}>
+                <span>
+                  <input type="radio" name={`${t.id}`} value={t.id} checked={levelsTheme === t.id} onChange={() => setLevelsTheme(t.id)} />
+                  {t.label} 
+                </span>
+                <div className="levels__gradient"></div>
               </label>
             ))}
           </fieldset>

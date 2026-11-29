@@ -63,12 +63,12 @@ export default function KanjiDetailPage() {
 
               <dl className="kanji-detail__meta">
                 <div>
-                  <dt>JLPT</dt>
-                  <dd>{kanji.jlpt ? `N${kanji.jlpt}` : "—"}</dd>
-                </div>
-                <div>
                   <dt>Strokes</dt>
                   <dd>{kanji.strokeCount ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt>JLPT</dt>
+                  <dd>{kanji.jlpt ? `N${kanji.jlpt}` : "—"}</dd>
                 </div>
                 <div>
                   <dt>Grade</dt>

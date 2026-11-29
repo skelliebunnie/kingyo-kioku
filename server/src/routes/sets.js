@@ -5,12 +5,14 @@ import { HttpError, asyncHandler, num, parseId } from '../lib/http.js';
 import { SET_ORDER_SQL } from '../lib/sets.js';
 import { requireAuth } from '../middleware/auth.js';
 
+// CONSTANTS
 const router = Router();
 router.use(requireAuth);
 
 const MAX_LISTS = 50; // per user
 const MAX_WORDS = 2000; // per list
 
+// FUNCTIONS
 const listSummary = (set, wordCount) => ({
   id: set.id,
   name: set.name,
@@ -21,12 +23,15 @@ const listSummary = (set, wordCount) => ({
   canEdit: Boolean(set.can_edit),
   active: Boolean(set.active),
   wordCount,
+  ownerUsername: set.owner_username,
+  createdAt: set.created_at,
+  updatedAt: set.updated_at
 });
 
 async function listSets(userId) {
   const [sets] = await pool.query(
-    `SELECT s.id, s.name, s.description, s.kind, s.is_public,
-            s.owner_id,
+    `SELECT s.id, s.name, s.description, s.kind, s.is_public, s.created_at, s.updated_at,
+            s.owner_id, u.username AS owner_username,
             (s.owner_id = ?) AS can_edit,
             EXISTS (
               SELECT 1
@@ -34,6 +39,7 @@ async function listSets(userId) {
               WHERE uas.user_id = ? AND uas.set_id = s.id
             ) AS active
      FROM sets s
+     JOIN users u ON u.id = s.owner_id
      WHERE s.kind = 'custom'
        AND (
          s.owner_id = ?
@@ -63,7 +69,8 @@ async function listSets(userId) {
 
 async function listPublicSets(userId) {
   const [rows] = await pool.query(
-    `SELECT s.id, s.name, s.description, s.kind, s.is_public,
+    `SELECT s.id, s.name, s.description, s.kind, s.is_public, s.created_at, s.updated_at,
+      u.username AS owner_username,
       (uas.user_id IS NOT NULL) AS active,
       (SELECT COUNT(*)
       FROM set_words sw
@@ -73,6 +80,7 @@ async function listPublicSets(userId) {
           WHERE x.word_id = sw.word_id
         )) AS word_count
       FROM sets s
+      JOIN users u ON u.id = s.owner_id
       LEFT JOIN user_active_sets uas
           ON uas.set_id = s.id
         AND uas.user_id = ?
@@ -97,13 +105,16 @@ async function listPublicSets(userId) {
     isPublic: Boolean(r.is_public),
     active: Boolean(r.active),
     wordCount: num(r.word_count),
+    ownerUsername: r.owner_username,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at
   }));
 }
 
 async function listActiveSets(userId) {
   const [sets] = await pool.query(
-    `SELECT s.id, s.name, s.description, s.kind, s.is_public,
-            s.owner_id,
+    `SELECT s.id, s.name, s.description, s.kind, s.is_public, s.created_at, s.updated_at,
+            s.owner_id, u.username AS owner_username,
             (s.owner_id = ?) AS can_edit,
             EXISTS (
               SELECT 1
@@ -111,6 +122,7 @@ async function listActiveSets(userId) {
               WHERE uas.user_id = ? AND uas.set_id = s.id
             ) AS active
      FROM sets s
+     LEFT JOIN users u ON u.id = s.owner_id
      WHERE s.owner_id IS NULL
         OR s.owner_id = ?
         OR EXISTS (
@@ -118,7 +130,7 @@ async function listActiveSets(userId) {
           FROM user_set_collections usc
           WHERE usc.user_id = ? AND usc.set_id = s.id
         )
-     ORDER BY s.owner_id IS NULL DESC, s.name ASC`,
+     ORDER BY s.owner_id IS NOT NULL DESC, s.name ASC`,
     [userId, userId, userId, userId]
   );
 
@@ -138,6 +150,39 @@ async function listActiveSets(userId) {
   return results;
 }
 
+// Checks the body of a create/save request and returns it cleaned up.
+function parseList(body) {
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  if (!name || name.length > 100) throw new HttpError(400, 'Give the list a name of up to 100 characters');
+
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  if (description.length > 255) throw new HttpError(400, 'The description can be at most 255 characters');
+
+  const isPublic = typeof body.isPublic === 'boolean' ? body.isPublic : false;
+
+  const { wordIds } = body;
+  const validIds = Array.isArray(wordIds) && wordIds.every((id) => Number.isInteger(id) && id > 0);
+  if (!validIds || wordIds.length === 0 || wordIds.length > MAX_WORDS)
+    throw new HttpError(400, `Choose between 1 and ${MAX_WORDS} words`);
+
+  return { name, description: description || null, isPublic, wordIds: [...new Set(wordIds)] };
+}
+
+async function assertWordsExist(wordIds) {
+  const [rows] = await pool.query('SELECT id FROM words WHERE id IN (?)', [wordIds]);
+  if (rows.length !== wordIds.length) throw new HttpError(400, "Some of those words don't exist");
+}
+
+async function ownedList(listId, userId) {
+  const [[set]] = await pool.query(
+    "SELECT id, name, description, is_public, created_at, updated_at FROM sets WHERE id = ? AND owner_id = ? AND kind = 'custom'",
+    [listId, userId]
+  );
+  if (!set) throw new HttpError(404, 'List not found');
+  return set;
+}
+
+// ROUTES
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -222,38 +267,6 @@ router.put(
 );
 
 // ---- lists users create themselves ----
-
-// Checks the body of a create/save request and returns it cleaned up.
-function parseList(body) {
-  const name = typeof body.name === 'string' ? body.name.trim() : '';
-  if (!name || name.length > 100) throw new HttpError(400, 'Give the list a name of up to 100 characters');
-
-  const description = typeof body.description === 'string' ? body.description.trim() : '';
-  if (description.length > 255) throw new HttpError(400, 'The description can be at most 255 characters');
-
-  const isPublic = typeof body.isPublic === 'boolean' ? body.isPublic : false;
-
-  const { wordIds } = body;
-  const validIds = Array.isArray(wordIds) && wordIds.every((id) => Number.isInteger(id) && id > 0);
-  if (!validIds || wordIds.length === 0 || wordIds.length > MAX_WORDS)
-    throw new HttpError(400, `Choose between 1 and ${MAX_WORDS} words`);
-
-  return { name, description: description || null, isPublic, wordIds: [...new Set(wordIds)] };
-}
-
-async function assertWordsExist(wordIds) {
-  const [rows] = await pool.query('SELECT id FROM words WHERE id IN (?)', [wordIds]);
-  if (rows.length !== wordIds.length) throw new HttpError(400, "Some of those words don't exist");
-}
-
-async function ownedList(listId, userId) {
-  const [[set]] = await pool.query(
-    "SELECT id, name, description, is_public FROM sets WHERE id = ? AND owner_id = ? AND kind = 'custom'",
-    [listId, userId]
-  );
-  if (!set) throw new HttpError(404, 'List not found');
-  return set;
-}
 
 // Create a list. Body: { name, description?, isPublic?, wordIds: [...], activate? }
 // With activate: true it's also switched on for studying right away.
@@ -386,6 +399,115 @@ router.delete(
 );
 
 // COLLECTION HANDLING
+router.post(
+  "/:id/copy",
+  asyncHandler(async (req, res) => {
+    const sourceId = parseId(req.params.id, "list id");
+    const conn = await pool.getConnection();
+
+    try {
+      await conn.beginTransaction();
+
+      const [[source]] = await conn.query(
+        `SELECT s.id, s.name, s.description, u.username AS owner_username
+         FROM sets s
+         JOIN users u ON u.id = s.owner_id
+         WHERE s.id = ?
+           AND s.kind = 'custom'
+           AND s.is_public = 1
+           AND s.owner_id IS NOT NULL
+           AND s.owner_id <> ?`,
+        [sourceId, req.userId]
+      );
+
+      if (!source) {
+        throw new HttpError(404, "Public list not found");
+      }
+
+      const [[{ count }]] = await conn.query(
+        "SELECT COUNT(*) AS count FROM sets WHERE owner_id = ? AND kind = 'custom'",
+        [req.userId]
+      );
+
+      if (num(count) >= MAX_LISTS) {
+        throw new HttpError(400, `You can have up to ${MAX_LISTS} lists`);
+      }
+
+      const [wordRows] = await conn.query(
+        "SELECT word_id FROM set_words WHERE set_id = ?",
+        [sourceId]
+      );
+
+      if (wordRows.length > MAX_WORDS) {
+        throw new HttpError(400, `A copied list cannot exceed ${MAX_WORDS} words`);
+      }
+
+      const [existing] = await conn.query(
+        "SELECT name FROM sets WHERE owner_id = ? AND kind = 'custom'",
+        [req.userId]
+      );
+
+      const existingNames = new Set(existing.map((row) => row.name));
+      const username = source.owner_username;
+      let copyName;
+      let copyNumber = 1;
+
+      do {
+        const suffix = copyNumber === 1
+          ? ` — by ${username}`
+          : ` — by ${username} (${copyNumber})`;
+
+        const sourceLength = Math.max(1, 100 - [...suffix].length);
+        const sourceName = [...source.name.trim()].slice(0, sourceLength).join("").trim();
+        copyName = `${sourceName}${suffix}`;
+        copyNumber++;
+      } while (existingNames.has(copyName));
+
+      const [created] = await conn.query(
+        `INSERT INTO sets
+         (name, description, is_public, kind, owner_id)
+         VALUES (?, ?, 0, 'custom', ?)`,
+        [copyName, source.description, req.userId]
+      );
+
+      if (wordRows.length) {
+        await conn.query(
+          "INSERT INTO set_words (set_id, word_id) VALUES ?",
+          [wordRows.map((row) => [created.insertId, row.word_id])]
+        );
+      }
+
+      await conn.query(
+        "INSERT INTO user_set_collections (user_id, set_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE set_id = set_id",
+        [req.userId, created.insertId]
+      );
+
+      await conn.commit();
+
+      res.status(201).json({
+        set: {
+          id: created.insertId,
+          name: copyName,
+          description: source.description,
+          kind: "custom",
+          isPublic: false,
+          wordCount: wordRows.length,
+        },
+      });
+    } catch (err) {
+      await conn.rollback();
+
+      if (err.code === "ER_DUP_ENTRY") {
+        throw new HttpError(409, "You already have a list with that name");
+      }
+
+      throw err;
+    } finally {
+      conn.release();
+    }
+  })
+);
+
 router.post(
   "/:id/collect",
   asyncHandler(async (req, res) => {

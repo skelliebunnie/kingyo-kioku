@@ -1,15 +1,27 @@
 /* src/styles/StudyPage.css */
 .recent-wrap,
-.session-info {
+.session__info {
 	flex: 0;
 }
 
-.session-info > div {
+.session__info > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1rem;
   position: relative;
+}
+
+.current__session {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .current__session {
+    flex-flow: row wrap;
+    gap: 0.5rem;
+  }
 }
 
 .flashcards {
@@ -20,6 +32,7 @@
   flex-direction: column;
   gap: 1.5rem;
   text-align: center;
+  justify-content: center;
 }
 
 .flashcards h1 {

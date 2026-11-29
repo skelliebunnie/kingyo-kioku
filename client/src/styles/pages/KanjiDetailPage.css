@@ -128,10 +128,43 @@
   background: var(--cell-bg);
 }
 
-.kanji-detail__word-level[data-level="0"] {
-  border-style: dashed;
-  border-color: rgba(128, 128, 128, 0.6);
-  background: transparent;
+.kanji-detail__word-level {
+  
+  &[data-level="0"] {
+    border-style: dashed;
+    border-color: rgba(128, 128, 128, 0.6);
+    background: transparent;
+  }
+  
+  &::after {
+    margin-left: 0.25rem;
+    font-weight: normal;
+  }
+  
+  /* unseen */
+  &[data-level="0"]::after {
+    content: "☆☆☆☆☆";
+  }
+  /* learning */
+  &[data-level="1"]::after {
+    content: "★☆☆☆☆";
+  }
+  /* practicing */
+  &[data-level="2"]::after {
+    content: "★★☆☆☆";
+  }
+  /* familiar */
+  &[data-level="3"]::after {
+    content: "★★★☆☆";
+  }
+  /* known */
+  &[data-level="4"]::after {
+    content: "★★★★☆";
+  }
+  /* mastered */
+  &[data-level="5"]::after {
+    content: "★★★★★";
+  }
 }
 
 .kanji-detail__word-main {

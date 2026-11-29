@@ -27,7 +27,13 @@ import { Check, X } from "lucide-react";
 import AnswerDetails from "./AnswerDetails";
 import "../styles/components/RecentWords.css";
 
-export default function RecentWords({ entries, open, onToggle, onClose }) {
+export default function RecentWords({
+  entries,
+  open,
+  onToggle,
+  onClose,
+  onClear,
+}) {
   const wrapRef = useRef(null);
   const panelId = useId();
   const openEntry = open ? entries.find((e) => e.id === open.id) : null;
@@ -46,46 +52,83 @@ export default function RecentWords({ entries, open, onToggle, onClose }) {
   }, [openEntry, onClose]);
 
   return (
-    <div className="recent-wrap" ref={wrapRef}>
-      {entries.length > 0 && 
-        <>
-          <ol className="recent" aria-label="Recent answers">
-            {entries.map((entry) => {
-              const isOpen = openEntry?.id === entry.id;
-              return (
-                <li key={entry.id}>
-                  <div
-                    className={`recent__item ${entry.correct ? "is-correct" : "is-wrong"}`}
-                    aria-expanded={false}
-                    aria-controls={isOpen ? panelId : undefined}
-                    onClick={(e) => onToggle(entry.id, e.currentTarget.parentElement.offsetLeft)}
-                  >
-                    <div className="recent__word" lang="ja">
-                      {entry.surface}
-                    </div>
-                    <div className="data">
-                      <p className={entry.correct ? 'correct active' : 'correct'}><Check /> {entry.reading}</p>
-                      <p className={!entry.correct ? 'incorrect active' : 'incorrect'}><X /> {!entry.correct ? entry.guess : ''}</p>
-                    </div>
-                    
-                    {/* <span className="recent__mark" aria-hidden="true">
+    <div className="history__container">
+      <div className="recent-wrap" ref={wrapRef}>
+        {entries.length > 0 && (
+          <>
+            <ol className="recent" aria-label="Recent answers">
+              {entries.map((entry) => {
+                const isOpen = openEntry?.id === entry.id;
+                return (
+                  <li key={entry.id}>
+                    <div
+                      className={`recent__item ${entry.correct ? "is-correct" : "is-wrong"}`}
+                      aria-expanded={false}
+                      aria-controls={isOpen ? panelId : undefined}
+                      onClick={(e) =>
+                        onToggle(
+                          entry.id,
+                          e.currentTarget.parentElement.offsetLeft,
+                        )
+                      }
+                    >
+                      <div className="recent__word" lang="ja">
+                        {entry.surface}
+                      </div>
+                      <div className="data">
+                        <p
+                          className={
+                            entry.correct ? "correct active" : "correct"
+                          }
+                        >
+                          <Check /> {entry.reading}
+                        </p>
+                        <p
+                          className={
+                            !entry.correct ? "incorrect active" : "incorrect"
+                          }
+                        >
+                          <X /> {!entry.correct ? entry.guess : ""}
+                        </p>
+                      </div>
+
+                      {/* <span className="recent__mark" aria-hidden="true">
                       {entry.correct ? "✓" : "✗"}
                     </span>
                     <span className="recent__sr">{entry.correct ? "correct" : "incorrect"}</span> */}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
 
-          {openEntry && (
-            <div id={panelId} className={openEntry?.correct ? 'recent__panel correct' : 'recent__panel incorrect'} role="status" style={{ "--chip-left": `${open.left}px` }}>
-              <AnswerDetails entry={openEntry} />
-            </div>
-          )}
-        </>
-      }
-      {entries.length === 0 && <div className="history"><h2>HISTORY</h2></div>}
+            {openEntry && (
+              <div
+                id={panelId}
+                className={
+                  openEntry?.correct
+                    ? "recent__panel correct"
+                    : "recent__panel incorrect"
+                }
+                role="status"
+                style={{ "--chip-left": `${open.left}px` }}
+              >
+                <AnswerDetails entry={openEntry} />
+              </div>
+            )}
+          </>
+        )}
+        {entries.length === 0 && (
+          <div className="history">
+            <h2>HISTORY</h2>
+          </div>
+        )}
+      </div>
+      {entries.length > 0 && (
+        <button type="button" className="clear button button__warn" onClick={onClear}>
+          Clear history
+        </button>
+      )}
     </div>
   );
 }

@@ -84,6 +84,13 @@
   margin: 0;
   padding: 0;
   border: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  
+  [class*="gradient"] input {
+    margin-right: 6px;
+  }
 }
 
 .options__group legend {
@@ -94,8 +101,34 @@
 
 .options__choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
   padding: 0.15rem 0;
   cursor: pointer;
+  
+  span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  input[type="checkbox"] {
+    margin-right: 0.5rem;
+  }
+}
+
+.theme__gradient {
+  width: 100%;
+  height: 1rem;
+  background: linear-gradient(to right, var(--primary-400) 0%, var(--primary-400) 33%, var(--secondary-400) 33%, var(--secondary-400) 66%, var(--accent-400) 66%, var(--accent-400) 100%);
+}
+
+.light-theme .theme__gradient {
+  background: linear-gradient(to right, var(--primary) 0%, var(--primary) 33%, var(--secondary) 33%, var(--secondary) 66%, var(--accent) 66%, var(--accent) 100%);
+}
+
+.levels__gradient {
+  width: 100%;
+  height: 1rem;
+  background: linear-gradient(to right, var(--level-0) 0%, var(--level-0) 19%, var(--level-1) 19%, var(--level-1) 34%, var(--level-2) 34%, var(--level-2) 49%, var(--level-3) 49%, var(--level-3) 64%, var(--level-4) 64%, var(--level-4) 79%, var(--level-5) 79%, var(--level-5) 100%);
 }

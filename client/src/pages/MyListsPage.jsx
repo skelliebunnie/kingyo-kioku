@@ -5,7 +5,9 @@ import { Toaster, toast } from "react-hot-toast";
 
 import api, { errorMessage } from "../api/client";
 import Loader from "../components/Loader";
-import "../styles/pages/MyListsPage.css";
+import "../styles/pages/ListsPages.css";
+
+import { formatDate } from "../utils/utilities";
 
 export default function MyListsPage() {
   const { state } = useLocation(); // { saved, activated } right after creating a list
@@ -118,19 +120,20 @@ export default function MyListsPage() {
   }
 
   return (
-    <section className="mylists">
-      <div className="mylists__header">
+    <section className="lists">
+      <div className="lists__header">
         <h1>My lists</h1>
-        <Link className="mylists__new button button__success" to="/lists/new">
+        <Link className="lists__new button button__success" to="/lists/new">
           Create a List
         </Link>
         <Link to="/lists/public" className="tab-button">
           Browse Public Lists
         </Link>
+        <small>To modify which lists are "active" (marked 'Studying' below), go to the <Link to="/study">Study</Link> page and click the "Word Lists" button.</small>
       </div>
 
       {deleteError && (
-        <p className="mylists__error" role="alert">
+        <p className="lists__error" role="alert">
           {deleteError}
         </p>
       )}
@@ -138,7 +141,7 @@ export default function MyListsPage() {
       {!result ? (
         <Loader />
       ) : result.error ? (
-        <p className="mylists__error" role="alert">
+        <p className="lists__error" role="alert">
           {result.error}
         </p>
       ) : result.lists.length === 0 ? (
@@ -147,20 +150,21 @@ export default function MyListsPage() {
           words you choose.
         </p>
       ) : (
-        <ul className="mylists__items" aria-label="Your lists">
+        <ul className="lists__items" aria-label="Your lists">
           {result.lists.map((list) => (
-            <li key={list.id} className="mylists__item">
+            <li key={list.id} className="lists__item">
+              <section>
               <div>
-                <p className="mylists__name">
+                <p className="lists__name">
                   {list.name}
                   {list.active && (
-                    <span className="mylists__badge">Studying</span>
+                    <span className="lists__badge">Studying</span>
                   )}
                 </p>
                 {list.description && (
-                  <p className="mylists__description">{list.description}</p>
+                  <p className="lists__description">{list.description}</p>
                 )}
-                <p className="mylists__count">
+                <p className="lists__count">
                   {list.wordCount} {list.wordCount === 1 ? "word" : "words"}
                 </p>
               </div>
@@ -168,7 +172,7 @@ export default function MyListsPage() {
               {confirmingId === list.id ? (
                 list.canEdit ? (
                   <div
-                    className="mylists__confirm"
+                    className="lists__confirm"
                     role="group"
                     aria-label={`Delete ${list.name}?`}
                   >
@@ -178,10 +182,10 @@ export default function MyListsPage() {
                         ? " It will also stop appearing in your study cards."
                         : ""}
                     </p>
-                    <div className="mylists__confirmbuttons">
+                    <div className="lists__confirmbuttons">
                       <button
                         type="button"
-                        className="mylists__danger"
+                        className="lists__danger"
                         onClick={() => deleteList(list)}
                         disabled={deleting}
                       >
@@ -200,7 +204,7 @@ export default function MyListsPage() {
                   </div>
                 ) : null
               ) : (
-                <div className="mylists__actions">
+                <div className="lists__actions">
                   {list.canEdit && (
                     <>
                       <Link
@@ -213,7 +217,7 @@ export default function MyListsPage() {
 
                       <button
                         type="button"
-                        className="button__alert"
+                        className="button button__alert"
                         onClick={() => toggleAvailability(list, !list.isPublic)}
                         aria-label={`${list.isPublic ? "Make" : "Keep"} ${
                           list.name
@@ -235,7 +239,7 @@ export default function MyListsPage() {
 
                   {!list.canEdit && (
                     <>
-                      <span className="mylists__owner">Public list</span>
+                      <span className="lists__owner">Public list</span>
                       <button
                         type="button"
                         className="button__warn"
@@ -251,6 +255,10 @@ export default function MyListsPage() {
                   )}
                 </div>
               )}
+              </section>
+              <div className="dates">
+                <p>Created: {formatDate(list.createdAt)} / Updated: {formatDate(list.updatedAt)}</p>
+              </div>
             </li>
           ))}
         </ul>

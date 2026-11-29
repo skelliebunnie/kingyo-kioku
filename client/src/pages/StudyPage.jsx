@@ -19,6 +19,32 @@ import "../styles/pages/StudyPage.css";
 
 // How many recent answers the bar at the top keeps (newest first).
 const MAX_RECENT = 10;
+
+const RECENT_KEY_PREFIX = "kingyo:recent-answers:";
+const RECENT_LIMIT = 10;
+
+function recentStorageKey(userId) {
+  return `${RECENT_KEY_PREFIX}${userId ?? "anonymous"}`;
+}
+
+function loadRecentAnswers(userId) {
+  try {
+    const stored = localStorage.getItem(recentStorageKey(userId));
+    const parsed = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, RECENT_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentAnswers(userId, entries) {
+  localStorage.setItem(recentStorageKey(userId), JSON.stringify(entries));
+}
+
+function clearRecentAnswers(userId) {
+  localStorage.removeItem(recentStorageKey(userId));
+}
+
 const addRecent = (prev, entry) => [entry, ...prev.filter((e) => e.id !== entry.id)].slice(0, MAX_RECENT);
 // History from the server is older than anything answered since the page opened: append it, skipping duplicates.
 const mergeRecent = (prev, fromServer) =>
@@ -76,18 +102,24 @@ export default function StudyPage() {
   useEffect(() => {
     fetchCard();
   }, [fetchCard]);
+  
+  useEffect(() => {
+    setRecent(loadRecentAnswers(authUser?.id));
+    setOpen(null);
+  }, [authUser?.id]);
 
   // Fill the recent-answers bar from history so it survives reloads and navigating away.
-  useEffect(() => {
-    let cancelled = false;
-      api
-        .get("/cards/recent", { params: { limit: MAX_RECENT } })
-        .then(({ data }) => !cancelled && setRecent((prev) => mergeRecent(prev, data.recent)))
-        .catch(() => {}); // the bar is a nicety; ignore failures
-      return () => {
-        cancelled = true;
-      };
-  }, [session.answered]);
+  // 2026.11.29 removed this to use localStorage, so new sessions are "fresh starts"
+  // useEffect(() => {
+  //   let cancelled = false;
+  //     api
+  //       .get("/cards/recent", { params: { limit: MAX_RECENT } })
+  //       .then(({ data }) => !cancelled && setRecent((prev) => mergeRecent(prev, data.recent)))
+  //       .catch(() => {}); // the bar is a nicety; ignore failures
+  //     return () => {
+  //       cancelled = true;
+  //     };
+  // }, [session.answered]);
   
   // Make sure the signed-in user's XP isn't left over from earlier in the visit.
     useEffect(() => {
@@ -151,7 +183,14 @@ export default function StudyPage() {
         userLevel: user.level,
       };
 
-      setRecent((prev) => addRecent(prev, entry));
+      // setRecent((prev) => addRecent(prev, entry));
+      // this is for loading from localStorage instead of the database
+      // we want to keep saving to reviews, but not use it for the "history" bar
+      setRecent((prev) => {
+        const next = addRecent(prev, entry);
+        saveRecentAnswers(authUser?.id, next);
+        return next;
+      });
       setTotalXP({ xp: user.xp, level: user.level, xpIntoLevel: user.xpIntoLevel, xpForNext: user.xpForNext });
       // The new answer is always the leftmost chip, so its panel lines up at 0.
       setOpen(shouldAutoOpen(entry) ? { id: entry.id, left: 0 } : null);
@@ -190,10 +229,21 @@ export default function StudyPage() {
   }
 
   function handleListsSaved() {
+    // these 2 clear out the history bar
+    clearRecentAnswers(authUser?.id);
+    setRecent([]);
+    
+    // these close the word lists box
     setShowLists(false);
     setOpen(null);
     setGuess("");
     reload();
+  }
+  
+  function clearRecent() {
+    clearRecentAnswers(authUser?.id);
+    setRecent([]);
+    setOpen(null);
   }
 
   if (status === "loading") return <Loader />;
@@ -229,7 +279,7 @@ export default function StudyPage() {
 
   return (
     <>
-      <RecentWords entries={recent} open={open} onToggle={toggleOpen} onClose={closeOpen} />
+      <RecentWords entries={recent} open={open} onToggle={toggleOpen} onClose={closeOpen} onClear={clearRecent} />
       <section className="flashcards">
         <div className="flash__meta">
           <span className="flash__badge">
@@ -273,16 +323,19 @@ export default function StudyPage() {
           </div>
         </form>
       </section>
-      <footer className="session-info">
+      <footer className="session__info">
         <XpToast toast={xpToast} />
+        <XpBar progress={userXP} />
         <div>
-          <p><strong>Current Session:</strong> <span className="correct">{session ? session.correct : 0} correct </span> / <span className="seen">{session ? session.answered : 0} seen</span></p>
+          <div className="current__session">
+            <strong>Current Session:</strong> 
+            <p><span className="correct">{session ? session.correct : 0} correct </span> / <span className="seen">{session ? session.answered : 0} seen</span></p>
+          </div>
           <button type="button" className="button__info" aria-expanded={showLists} onClick={() => setShowLists((v) => !v)}>
               Word lists
           </button>
           {showLists && <SetPicker onSaved={handleListsSaved} />}
         </div>
-        <XpBar progress={userXP} />
       </footer>
     </>
   );

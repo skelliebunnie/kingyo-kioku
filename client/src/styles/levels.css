@@ -1,8 +1,9 @@
 /* src/styles/levels.css
    Familiarity colors: unknown - known
    Import this wherever a level color is used; the variables are global. */
-:root {
-  --level-0: #380000; /* unseen */
+:root,
+.default-lvl-theme {
+  --level-0: #380000;
   --level-1: #ff0000;
   --level-2: #df6c00;
   --level-3: #fc9700;
@@ -14,21 +15,21 @@
   --level-1-text: var(--neutral);
   --level-2-text: var(--neutral);
   --level-3-text: var(--neutral);
-  --level-4-text: var(--neutral-900);
+  --level-4-text: var(--neutral);
   --level-5-text: var(--neutral);
 }
 
 .colorblind-lvl-theme {
-  --level-0: #f32458; /* unseen */
-  --level-1: #440154;
-  --level-2: #414487;
-  --level-3: #2a788e;
-  --level-4: #22a884;
-  --level-5: #fde725;
+  --level-0: #710808;
+  --level-1: #DC267F;
+  --level-2: #FE6100;
+  --level-3: #FFB000;
+  --level-4: #785EF0;
+  --level-5: #648FFF;
 }
 
 .fire-lvl-theme {
-  --level-0: #380000; /* unseen */
+  --level-0: #380000;
   --level-1: #ff0000;
   --level-2: #df6c00;
   --level-3: #002c7e;

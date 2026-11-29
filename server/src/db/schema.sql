@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS sets (
   is_public   TINYINT(1) NOT NULL DEFAULT 0,
   owner_id    INT UNSIGNED NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_sets_owner_name (owner_id, name),  -- one person can't have two lists with the same name (system sets have no owner)
   KEY idx_sets_owner (owner_id),
