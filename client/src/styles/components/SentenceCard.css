@@ -5,14 +5,15 @@
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   line-height: 1.9;
   
-  &::after {
+  /* displays the estimated JLPT level of the sentence, based on the highest-level kanji/word in the sentence */
+  /* &::after {
     content: attr(data-jlpt);
     position: absolute;
     font-size: 0.7rem;
     display: flex;
     bottom: -1rem;
     right: 0;
-  }
+  } */
 }
 
 .sentence--compact {

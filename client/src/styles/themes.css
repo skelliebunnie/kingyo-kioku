@@ -63,6 +63,7 @@
   --primary-800: #003736;
   --primary-900: #002022;
   --primary-950: #001417;
+  
   --secondary-50: #fdffe0;
   --secondary-100: #fffdc7;
   --secondary-200: #eee59f;
@@ -74,6 +75,7 @@
   --secondary-800: #3b6100;
   --secondary-900: #1b3300;
   --secondary-950: #0b1a00;
+  
   --accent-50: #fff0ee;
   --accent-100: #ffe2d7;
   --accent-200: #ffc99d;
@@ -99,7 +101,13 @@
     border-color: var(--accent-400);
   }
   
+  .site-content {
+    background-color: var(--secondary-50);
+  }
+  
   .site-footer {
+    background-color: var(--secondary-700);
+    color: var(--neutral);
     a {
       color: var(--accent-600);
     }
@@ -179,7 +187,7 @@
   }
   
   .tab-button[aria-current="page"] {
-    color: var(--accent-400);
+    color: var(--accent-600);
     border-color: var(--accent-400);
   }
 	
@@ -198,7 +206,7 @@
   .tab-button,
   .button.button__alert,
   .button.button__warn {
-    color: var(--neutral);
+    color: var(--neutral-100);
   }
   
   .button.button__success {
@@ -210,6 +218,21 @@
 	}
   
   .answer .info .wrong-guess { color: var(--red-300); }
+  
+  .user-menu__panel {
+    background: var(--neutral-300);
+    border-color: var(--neutral-100);
+    color: var(--neutral);
+    
+    a,
+    button {
+      color: inherit;
+    }
+  }
+  
+  .kanji-search div > label {
+    color: var(--neutral-100);
+  }
 }
 
 .light-theme {
@@ -270,9 +293,7 @@
 	.site-header {
 		background: var(--primary-100);
     
-    a,
-    .user-menu,
-    .site-title a {
+    a {
       color: var(--accent-600);
     }
 	}
@@ -297,6 +318,10 @@
 	.history__container {
 		background: var(--secondary-200);
 	}
+  
+  .user-menu .icon-link {
+    color: var(--accent-600);
+  }
 }
 
 .goldfish-theme {
@@ -436,6 +461,10 @@
     a {
       color: var(--secondary-600);
     }
+  }
+  
+  .user-menu .icon-link {
+    color: var(--secondary-600);
   }
 }
 

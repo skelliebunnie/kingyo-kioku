@@ -42,7 +42,7 @@ export default function KanjiDetailPage() {
   return (
     <div className="kanji-detail">
       <Link
-        className="kanji-detail__back"
+        className="kanji-detail__back icon-link"
         to={
           fromSearch
             ? "/search"
