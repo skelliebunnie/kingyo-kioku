@@ -120,7 +120,7 @@ export default function MyListsPage() {
   }
 
   return (
-    <section className="lists">
+    <section className="lists wrapper">
       <div className="lists__header">
         <h1>My lists</h1>
         <Link className="lists__new button button__success" to="/lists/new">

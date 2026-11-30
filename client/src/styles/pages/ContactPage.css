@@ -1,0 +1,57 @@
+.contact-page.wrapper {
+	width: 95%;
+}
+
+@media (min-width: 1280px) {
+	.contact-page.wrapper {
+		width: 50%;
+	}
+}
+
+.contact-form {
+  display: grid;
+  gap: 1rem;
+  margin: 0 auto;
+}
+
+.contact-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem;
+  border: 1px solid var(--neutral-400);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.contact-form textarea {
+  resize: vertical;
+}
+
+.contact-form button {
+  justify-self: start;
+  min-width: 10rem;
+}
+
+.contact-form__status.success {
+  color: var(--green-700);
+}
+
+.contact-form__status.error {
+  color: var(--red-600);
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

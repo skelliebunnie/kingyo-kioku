@@ -11,9 +11,10 @@ const SiteFooter = () => {
 	
 	return (
 		<footer className="site-footer">
-				<p>
-					SkellieBunnie &copy; {year} 
-					{/* | <Link to="/about">About</Link> */}
+				<p className="links">
+					<span>SkellieBunnie &copy; {year} </span>
+					<span className="link"><Link to="/contact">Contact</Link></span>
+					<span className="link"><Link to="/about">About</Link></span>
 				</p>
 				<OptionsMenu />
 		</footer>

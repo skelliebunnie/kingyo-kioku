@@ -20,7 +20,8 @@
     "express-rate-limit": "^8.7.3",
     "jsonwebtoken": "^9.0.3",
     "kuromoji": "^0.1.2",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.6.2"
   },
   "allowScripts": {
     "fsevents@1.2.13": true,

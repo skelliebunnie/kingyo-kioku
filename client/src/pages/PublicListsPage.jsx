@@ -53,7 +53,7 @@ export default function PublicListsPage() {
   }
 
   return (
-    <section className="lists">
+    <section className="lists wrapper">
       <Link to="/lists" className="tab-button">
         Browse Your Lists
       </Link>

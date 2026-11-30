@@ -93,7 +93,8 @@ function ListEditorForm({ listId, initial }) {
   }
 
   return (
-    <section className="listeditor">
+    <div className="wrapper">
+      <section className="listeditor">
       <h1>{editing ? "Edit list" : "Create a list"}</h1>
 
       <form className="listeditor__form" onSubmit={handleSubmit}>
@@ -168,5 +169,6 @@ function ListEditorForm({ listId, initial }) {
         </div>
       </form>
     </section>
+    </div>
   );
 }

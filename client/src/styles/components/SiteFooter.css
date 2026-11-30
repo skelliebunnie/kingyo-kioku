@@ -1,11 +1,11 @@
 .site-footer {
 	position: relative;
 	background: var(--secondary-200);
-	padding: 0.5rem;
+	padding: 1rem;
 	text-align: center;
 	display: flex;
 	align-items: center;
-	justify-content: space-evenly;
+	justify-content: space-between;
 	
 	.options {
 		left: unset;
@@ -23,5 +23,37 @@
 		color: white;
 		border-bottom-color: white;
 		border-bottom: 0;
+	}
+	
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-evenly;
+		gap: 0.5rem;
+		max-width: 50%;
+		
+		span:first-child {
+			width: 100%;
+		}
+		
+		.link > a {
+			color: var(--primary-50);
+			border: 1px solid var(--secondary-400);
+			border-bottom-width: 4px;
+			border-radius: 8px;
+			margin: 0 0.15rem;
+			padding: 0.25rem;
+			background-color: color-mix(in srgb, var(--secondary-600) 25%, transparent);
+		}
+	}
+}
+
+@media (min-width: 768px) {
+	.site-footer .links {
+		max-width: unset;
+		
+		span:first-child {
+			width: unset;
+		}
 	}
 }

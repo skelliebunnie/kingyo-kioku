@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   -- by recomputing level from xp.
   xp               BIGINT UNSIGNED   NOT NULL DEFAULT 0,
   level            SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  last_login       TIMESTAMP NULL DEFAULT NULL,
   created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_username (username),
@@ -174,4 +175,20 @@ CREATE TABLE IF NOT EXISTS kanji (
   PRIMARY KEY (id),
   UNIQUE KEY uq_kanji_written (written),
   KEY idx_kanji_jlpt (jlpt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- CONTACT EMAIL SUBMISSIONS
+CREATE TABLE IF NOT EXISTS contact_submissions (
+  id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  email        VARCHAR(254) NULL,
+  name         VARCHAR(100) NULL,
+  topic        ENUM(
+    'request word/kanji',
+    'report data error',
+    'report bug',
+    'other'
+  ) NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_contact_submissions_submitted_at (submitted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -105,6 +105,10 @@ small {
   color: var(--neutral-700);
 }
 
+ul {
+  margin: 1rem 0;
+}
+
 svg.lucide {
   display: inline-block;
 }
@@ -122,6 +126,21 @@ a.button {
   border-bottom: 4px solid var(--neutral-600);
   color: var(--neutral-900);
   outline: 0;
+  
+  &[class*="button__"]:disabled,
+  &:disabled {
+    cursor: default;
+    background: var(--neutral-600);
+    border-color: var(--neutral-900);
+    color: var(--neutral);
+    
+    &:hover,
+    &:active {
+      background: var(--neutral-600);
+      border-color: var(--neutral-900);
+      color: var(--neutral);
+    }
+  }
 
   &.button__success {
     background: var(--green-300);

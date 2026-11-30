@@ -11,6 +11,8 @@ import progressRouter from './routes/progress.js';
 import wordsRouter from './routes/words.js';
 import kanjiRouter from './routes/kanji.js';
 
+import contactRouter from "./routes/contact.js";
+
 export function createApp() {
   const app = express();
 
@@ -35,6 +37,8 @@ export function createApp() {
   app.use('/api/kanji', kanjiRouter);
   app.use('/api/cards', cardsRouter);
   app.use('/api/progress', progressRouter);
+  
+  app.use('/api/contact', contactRouter);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 

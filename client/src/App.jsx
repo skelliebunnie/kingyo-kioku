@@ -13,6 +13,7 @@ import Loader from "./components/Loader";
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
 
 // SIGNED-IN PAGES
 import UserInfoPage from "./pages/UserInfoPage";
@@ -42,7 +43,11 @@ const AppShell = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            
+            {/* Making the Kanji search and details available to anyone so they can "demo" a bit about the site */}
             <Route path="/search" element={<KanjiSearchPage />} />
+            <Route path="/kanji/:character" element={<KanjiDetailPage />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<UserInfoPage />} />
@@ -58,7 +63,6 @@ const AppShell = () => {
                 <Route path="words" element={<WordProgressPage />} />
                 <Route path="kanji" element={<KanjiProgressPage />} />
               </Route>
-              <Route path="/kanji/:character" element={<KanjiDetailPage />} />
             </Route>
           </Routes>
         </Suspense>
