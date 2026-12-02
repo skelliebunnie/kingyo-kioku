@@ -12,7 +12,7 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const [[u]] = await pool.query(
-      'SELECT id, username, email, xp, level, cards_seen, created_at FROM users WHERE id = ?',
+      'SELECT id, username, email, xp, level, cards_seen, role, created_at FROM users WHERE id = ?',
       [req.userId]
     );
     if (!u) throw new HttpError(401, 'User not found');
@@ -35,6 +35,7 @@ router.get(
         email: u.email,
         createdAt: u.created_at,
         xp: num(u.xp),
+        role: u.role,
         level,
         xpIntoLevel,
         xpForNext,

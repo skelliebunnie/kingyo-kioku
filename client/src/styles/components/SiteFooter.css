@@ -38,17 +38,21 @@
 		
 		.link > a {
 			color: var(--primary-50);
-			border: 1px solid var(--secondary-400);
+			border: 1px solid var(--accent-700);
 			border-bottom-width: 4px;
 			border-radius: 8px;
 			margin: 0 0.15rem;
-			padding: 0.25rem;
-			background-color: color-mix(in srgb, var(--secondary-600) 25%, transparent);
+			padding: 0.25rem 0.5rem;
+			background-color: var(--accent-400);
 		}
 	}
 }
 
 @media (min-width: 768px) {
+	.site-footer .options .options__panel {
+		right: 5rem;
+	}
+	
 	.site-footer .links {
 		max-width: unset;
 		

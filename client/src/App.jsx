@@ -14,6 +14,7 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
+import NotFoundPage_404 from "./pages/NotFoundPage_404";
 
 // SIGNED-IN PAGES
 import UserInfoPage from "./pages/UserInfoPage";
@@ -24,12 +25,20 @@ import KanjiDetailPage from "./pages/KanjiDetailPage";
 import WordProgressPage from "./pages/WordProgressPage";
 
 const MyListsPage = lazy(() => import("./pages/MyListsPage"));
-import ListEditorPage from "./pages/ListEditorPage";
 const PublicListsPage = lazy(() => import("./pages/PublicListsPage"));
+import ListEditorPage from "./pages/ListEditorPage";
 
 // FLASHCARD PAGES
 import StudyPage from "./pages/StudyPage";
 import SiteFooter from "./components/SiteFooter";
+
+// ADMIN PAGES
+import AdminRoute from "./components/AdminRoute";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminSentencePage from "./pages/AdminSentencePage";
+const AdminSentenceEditorPage = lazy(
+  () => import("./pages/AdminSentenceEditorPage"),
+);
 
 const AppShell = () => {
   const { wrapperClasses } = useSettings(); // e.g. "dark-theme jp-handwritten colorblind-levels-theme"
@@ -44,7 +53,8 @@ const AppShell = () => {
             <Route path="/login" element={<AuthPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            
+            <Route path="/404" element={<NotFoundPage_404 />} />
+
             {/* Making the Kanji search and details available to anyone so they can "demo" a bit about the site */}
             <Route path="/search" element={<KanjiSearchPage />} />
             <Route path="/kanji/:character" element={<KanjiDetailPage />} />
@@ -63,7 +73,26 @@ const AppShell = () => {
                 <Route path="words" element={<WordProgressPage />} />
                 <Route path="kanji" element={<KanjiProgressPage />} />
               </Route>
+
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route
+                  path="/admin/sentences"
+                  element={<AdminSentencePage />}
+                />
+                <Route
+                  path="/admin/sentences/new"
+                  element={<AdminSentenceEditorPage />}
+                />
+                <Route
+                  path="/admin/sentences/:id/edit"
+                  element={<AdminSentenceEditorPage />}
+                />
+              </Route>
             </Route>
+
+            {/* Redirect unknown client-side routes to /404 */}
+            <Route path="*" element={<Navigate to="/404" replace />} />
           </Routes>
         </Suspense>
       </main>

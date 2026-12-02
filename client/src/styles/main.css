@@ -122,28 +122,28 @@ a.button {
   padding: 0.25rem 0.5rem;
   border: 0;
   border-radius: 8px;
-  background-color: var(--neutral-100);
-  border-bottom: 4px solid var(--neutral-600);
-  color: var(--neutral-900);
+  background-color: var(--blue-100);
+  border-bottom: 4px solid var(--blue-600);
+  color: var(--neutral-dark);
   outline: 0;
   
   &[class*="button__"]:disabled,
   &:disabled {
     cursor: default;
-    background: var(--neutral-600);
-    border-color: var(--neutral-900);
+    background: var(--neutral-dark);
+    border-color: var(--red);
     color: var(--neutral);
     
     &:hover,
     &:active {
-      background: var(--neutral-600);
-      border-color: var(--neutral-900);
+      background: var(--neutral-dark);
+      border-color: var(--red);
       color: var(--neutral);
     }
   }
 
   &.button__success {
-    background: var(--green-300);
+    background: var(--green-200);
     border-color: var(--green-700);
     color: var(--neutral-900);
 
@@ -156,9 +156,9 @@ a.button {
   }
 
   &.button__warn {
-    background: var(--red-300);
+    background: var(--red-200);
     border-color: var(--red-500);
-    color: var(--neutral);
+    color: var(--neutral-dark);
 
     &:hover,
     &:active {
@@ -234,6 +234,9 @@ a.button {
   }
 }
 
+.borderless { border: 0 !important; }
+.invert { filter: hue-rotate(180deg); }
+
 .card {
   margin: 1rem auto;
 
@@ -256,6 +259,7 @@ a.button {
 @media (min-width: 768px) {
   .site-content > .wrapper {
     max-width: 60%;
+    min-width: 40%;
     margin: 0 auto;
   }
 

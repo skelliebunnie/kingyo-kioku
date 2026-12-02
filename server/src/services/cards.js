@@ -6,7 +6,7 @@
 import pool from '../db/index.js';
 import { HttpError, num } from '../lib/http.js';
 import { normalizeGuess } from '../lib/kana.js';
-import { INTRO_EVERY, MAX_LEARNING, PREFERRED_SENTENCES, nextLevel, intervalFor } from '../lib/srs.js';
+import { INTRO_AFTER_VIEWS, INTRO_EVERY, MAX_LEARNING, PREFERRED_SENTENCES, nextLevel, intervalFor } from '../lib/srs.js';
 import { xpForCorrect, levelFromXp } from '../lib/xp.js';
 
 // Progress rows for words that are in one of the user's active sets and still have a sentence.
@@ -112,13 +112,30 @@ export async function getNextCard(userId) {
   if (due && due.times_seen === 0) {
     row = due; // a newly introduced word that hasn't been answered yet
   } else {
-    // Pace new words: at most one per INTRO_EVERY cards, and not while too many are still being learned.
+    // Pace new words: cadence, or every active queue card has been seen X times.
     let wantIntro = sinceIntro >= INTRO_EVERY;
+
+    if (!wantIntro) {
+      const [[queueStats]] = await pool.query(
+        `SELECT COUNT(*) AS c, MIN(p.times_seen) AS min_times_seen ${ACTIVE_PROGRESS}`,
+        [userId]
+      );
+
+      wantIntro =
+        num(queueStats.c) > 0 &&
+        num(queueStats.min_times_seen) >= INTRO_AFTER_VIEWS;
+    }
+
     if (wantIntro) {
-      const [[{ c }]] = await pool.query(`SELECT COUNT(*) AS c ${ACTIVE_PROGRESS} AND p.level <= 2`, [userId]);
+      const [[{ c }]] = await pool.query(
+        `SELECT COUNT(*) AS c ${ACTIVE_PROGRESS} AND p.level >= 2`,
+        [userId]
+      );
       wantIntro = num(c) < MAX_LEARNING;
     }
+
     if (wantIntro) row = await introduceWord(userId, n);
+
     row = row ?? due ?? (await weakest(userId, n, true));
     // Nothing else to show (e.g. a brand-new user): bring in a new word, else repeat the last card.
     row = row ?? (await introduceWord(userId, n)) ?? (await weakest(userId, n, false));

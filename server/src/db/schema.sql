@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   -- by recomputing level from xp.
   xp               BIGINT UNSIGNED   NOT NULL DEFAULT 0,
   level            SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
   last_login       TIMESTAMP NULL DEFAULT NULL,
   created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

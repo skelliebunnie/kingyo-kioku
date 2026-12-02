@@ -9,6 +9,8 @@ const number = new Intl.NumberFormat();
 
 export default function UserInfoPage() {
 	const { user, stats, refresh, logout } = useAuth();
+	const [resetting, setResetting] = useState(false);
+	const [resetError, setResetError] = useState("");
 
 	// Pick up anything that changed since the page was last loaded (e.g. after a review session).
 	useEffect(() => {
@@ -24,9 +26,6 @@ export default function UserInfoPage() {
 		month: "long",
 		day: "numeric",
 	});
-	
-	const [resetting, setResetting] = useState(false);
-	const [resetError, setResetError] = useState("");
 
 	async function resetStats() {
 			const confirmed = window.confirm(
@@ -63,6 +62,7 @@ export default function UserInfoPage() {
 				<p>
 					{user.email} · Member since {memberSince}
 				</p>
+				{user.role === "admin" ? <Link to="/admin">Admin Dashboard</Link> : ""}
 			</header>
 
 			<div className="profile__level">

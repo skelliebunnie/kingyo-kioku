@@ -3,10 +3,12 @@ import { Router } from 'express';
 import pool from '../db/index.js';
 import { HttpError, asyncHandler, num } from '../lib/http.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin } from '../middleware/admin.js';
 import { getNextCard, submitAnswer, getRecentReviews } from '../services/cards.js';
 
 const router = Router();
 router.use(requireAuth);
+router.use(requireAdmin);
 
 // Next card, or { card: null, reason } when there is nothing to show.
 router.get(

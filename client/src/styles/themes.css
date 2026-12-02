@@ -109,6 +109,12 @@
   .site-footer {
     background-color: var(--secondary-700);
     color: var(--neutral);
+    
+    /* .links .link > a {
+      background-color: var(--accent-400);
+      border-color: var(--accent-700);
+    } */
+    
     a {
       color: var(--accent-600);
     }
@@ -233,6 +239,10 @@
   
   .kanji-search div > label {
     color: var(--neutral-100);
+  }
+  
+  .admin-dashboard .data__container {
+    background-color: var(--neutral-100);
   }
 }
 

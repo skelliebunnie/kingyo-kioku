@@ -20,33 +20,56 @@ router.get(
   '/search',
   asyncHandler(async (req, res) => {
     const q = String(req.query.q ?? '').normalize('NFKC').trim();
-    if (!q) return res.json({ words: [] });
+    const allWords = req.query.allWords === 'true';
+    if (!q) {
+      if (!allWords) return res.json({ words: [] });
+
+      const [rows] = await pool.query(
+        `SELECT w.id, w.written, w.reading, w.glosses, w.jlpt
+         FROM words w
+         ORDER BY CHAR_LENGTH(w.written), w.written, w.reading
+         LIMIT ${MAX_RESULTS}`
+      );
+      return res.json({ words: rows });
+    }
+
     if (q.length > 50) throw new HttpError(400, 'Search for up to 50 characters');
 
     const reading = toHiragana(q);
-    const kana = typeof req.query.kana === 'string' ? toHiragana(req.query.kana.normalize('NFKC').trim()).slice(0, 50) : '';
+    const kana = typeof req.query.kana === 'string'
+      ? toHiragana(req.query.kana.normalize('NFKC').trim()).slice(0, 50)
+      : '';
 
     const matches = ['w.written LIKE ?', 'w.reading LIKE ?'];
     const params = [`${escapeLike(q)}%`, `${escapeLike(reading)}%`];
+
     if (kana && kana !== reading) {
       matches.push('w.reading LIKE ?');
       params.push(`${escapeLike(kana)}%`);
     }
-    // English: at the start of a word in a meaning, and only for at least two letters, so "e" doesn't match everything
+
     if (/[a-z]{2,}/i.test(q)) {
       matches.push('CAST(w.glosses AS CHAR) REGEXP ?');
       params.push(`\\b${escapeRegex(q)}`);
     }
 
+    const sentenceRequirement = allWords
+      ? ''
+      : 'AND EXISTS (SELECT 1 FROM sentence_words x WHERE x.word_id = w.id)';
+
     const [rows] = await pool.query(
       `SELECT w.id, w.written, w.reading, w.glosses, w.jlpt
        FROM words w
-       WHERE EXISTS (SELECT 1 FROM sentence_words x WHERE x.word_id = w.id)
-         AND (${matches.join(' OR ')})
-       ORDER BY (w.written = ? OR w.reading = ?) DESC, CHAR_LENGTH(w.written), w.reading
+       WHERE (${matches.join(' OR ')})
+         ${sentenceRequirement}
+       ORDER BY
+         (w.written = ? OR w.reading = ?) DESC,
+         CHAR_LENGTH(w.written),
+         w.reading
        LIMIT ${MAX_RESULTS}`,
       [...params, q, reading]
     );
+
     res.json({ words: rows });
   })
 );

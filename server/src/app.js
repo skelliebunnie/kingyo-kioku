@@ -1,16 +1,19 @@
 // src/app.js
 import express from 'express';
 import cors from 'cors';
+import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import { HttpError } from './lib/http.js';
+
 import authRouter from './routes/auth.js';
+import adminRouter from './routes/admin.js';
+
 import userRouter from './routes/user.js';
 import setsRouter from './routes/sets.js';
 import cardsRouter from './routes/cards.js';
 import progressRouter from './routes/progress.js';
 import wordsRouter from './routes/words.js';
 import kanjiRouter from './routes/kanji.js';
-
 import contactRouter from "./routes/contact.js";
 
 export function createApp() {
@@ -39,8 +42,16 @@ export function createApp() {
   app.use('/api/progress', progressRouter);
   
   app.use('/api/contact', contactRouter);
+  
+  app.use('/api/admin', adminRouter);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+  app.use(express.static(path.resolve(process.cwd(), '../client/dist')));
+
+  app.get('/{*any}', (req, res) => {
+    res.status(404).sendFile(path.resolve(process.cwd(), '../client/dist', 'index.html'));
+  });
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {

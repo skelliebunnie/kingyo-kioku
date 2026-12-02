@@ -2,8 +2,10 @@
   --transition: all 0.3s ease-in-out;
   
 	--neutral: #f9f8f5;
+	--neutral-dark: #494949;
 	--red: #fa0e70;
 	--green: #b1ee22;
+	--blue: #47d6fa;
 	
   --neutral-50: #f9f8f5;
   --neutral-100: #e9e8e6;
@@ -37,4 +39,16 @@
   --green-700: #3d5506;
   --green-800: #293a03;
   --green-900: #162101;
+  
+  --blue-50: #f3f7fe;
+  --blue-100: #deedfd;
+  --blue-200: #b3e0fc;
+  --blue-300: #47d6fa;
+  --blue-400: #38b2e0;
+  --blue-500: #2e90ca;
+  --blue-600: #2570b7;
+  --blue-700: #1c4aaa;
+  --blue-800: #35169e;
+  --blue-900: #2d074f;
+  --blue-950: #240331;
 }
