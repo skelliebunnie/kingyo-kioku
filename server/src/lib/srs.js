@@ -8,9 +8,9 @@ export const MAX_LEVEL = 5;            // levels 1..5 (0 = unseen)
 export const INTERVALS = [3, 8, 20, 50, 120, 220];
 
 export const INTRO_AFTER_VIEWS = 3;    // introduce a new word after seeing all queued cards at least 3 times each
-export const INTRO_EVERY = INTRO_AFTER_VIEWS * 5;          // introduce a new word at most once per this many cards...
+export const INTRO_EVERY = 5;          // introduce a new word at most once per this many cards...
 export const PREFERRED_SENTENCES = 2;  // new words with at least this many example sentences are introduced first
-export const MAX_LEARNING = 8;         // ...and not while this many words sit at level 0-1
+export const MAX_LEARNING = 20;         // ...and not while this many words sit at level 0-1
 
 // Correct: up one level, but only if the card was actually due (an early repeat from "endless mode"
 // doesn't promote). Wrong: fall back to level 1 (level 0 stays 0).
