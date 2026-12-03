@@ -6,7 +6,7 @@
 import pool from '../db/index.js';
 import { HttpError, num } from '../lib/http.js';
 import { normalizeGuess } from '../lib/kana.js';
-import { INTRO_AFTER_VIEWS, INTRO_EVERY, MAX_LEARNING, PREFERRED_SENTENCES, nextLevel, intervalFor } from '../lib/srs.js';
+import { INTRO_AFTER_VIEWS, INTRO_EVERY, PREFERRED_SENTENCES, nextLevel, intervalFor } from '../lib/srs.js';
 import { xpForCorrect, levelFromXp } from '../lib/xp.js';
 
 // Progress rows for words that are in one of the user's active sets and still have a sentence.
@@ -94,10 +94,18 @@ async function weakest(userId, n, excludeJustSeen) {
 }
 
 export async function getNextCard(userId) {
-  const [[user]] = await pool.query('SELECT cards_seen, last_intro_count FROM users WHERE id = ?', [userId]);
+  const [[user]] = await pool.query(
+    `SELECT cards_seen, last_intro_count, learning_limit, session_cards_seen
+     FROM users
+     WHERE id = ?`,
+    [userId]
+  );
+
   if (!user) throw new HttpError(401, 'User not found');
+
   const n = num(user.cards_seen);
   const sinceIntro = n - num(user.last_intro_count);
+  const sessionCardsSeen = num(user.session_cards_seen);
 
   // Due now (unanswered new words first, then most overdue), not the card we just showed.
   const [[due]] = await pool.query(
@@ -110,12 +118,14 @@ export async function getNextCard(userId) {
 
   let row = null;
   if (due && due.times_seen === 0) {
-    row = due; // a newly introduced word that hasn't been answered yet
+    row = due;
   } else {
-    // Pace new words: cadence, or every active queue card has been seen X times.
-    let wantIntro = sinceIntro >= INTRO_EVERY;
+    const sessionReached20 = sessionCardsSeen >= 20;
 
-    if (!wantIntro) {
+    let wantIntro = sessionReached20 ||
+      sinceIntro >= INTRO_EVERY;
+
+    if (!sessionReached20 && !wantIntro) {
       const [[queueStats]] = await pool.query(
         `SELECT COUNT(*) AS c, MIN(p.times_seen) AS min_times_seen ${ACTIVE_PROGRESS}`,
         [userId]
@@ -126,20 +136,34 @@ export async function getNextCard(userId) {
         num(queueStats.min_times_seen) >= INTRO_AFTER_VIEWS;
     }
 
-    if (wantIntro) {
+    if (!sessionReached20 && wantIntro) {
       const [[{ c }]] = await pool.query(
         `SELECT COUNT(*) AS c ${ACTIVE_PROGRESS} AND p.level >= 2`,
         [userId]
       );
-      wantIntro = num(c) < MAX_LEARNING;
+
+      wantIntro = num(c) < num(user.learning_limit);
     }
 
-    if (wantIntro) row = await introduceWord(userId, n);
+    if (wantIntro) {
+      row = await introduceWord(userId, n);
 
-    row = row ?? due ?? (await weakest(userId, n, true));
-    // Nothing else to show (e.g. a brand-new user): bring in a new word, else repeat the last card.
-    row = row ?? (await introduceWord(userId, n)) ?? (await weakest(userId, n, false));
+      if (row) {
+        await pool.query(
+          `UPDATE users
+           SET session_cards_seen = 0,
+               session_started_at = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [userId]
+        );
+      }
+    }
+
+    row = row ?? due ?? await weakest(userId, n, true);
+    row = row ?? await introduceWord(userId, n) ??
+      await weakest(userId, n, false);
   }
+
   return row ? buildCard(userId, row) : null;
 }
 
@@ -188,12 +212,13 @@ export async function submitAnswer(userId, { wordId, sentenceId, guess }) {
        WHERE user_id = ? AND word_id = ?`,
       [levelAfter, dueAt, cardsSeen, correct ? 1 : 0, sentenceId, userId, wordId]
     );
-    await conn.query('UPDATE users SET cards_seen = ?, xp = ?, level = ? WHERE id = ?', [
-      cardsSeen,
-      xp,
-      userLevel.level,
-      userId,
-    ]);
+    await conn.query(
+      `UPDATE users
+       SET cards_seen = ?, xp = ?, level = ?,
+           session_cards_seen = session_cards_seen + 1
+       WHERE id = ?`,
+      [cardsSeen, xp, userLevel.level, userId]
+    );
     const [review] = await conn.query(
       `INSERT INTO reviews (user_id, word_id, sentence_id, card_number, guess, correct, level_before, level_after, xp_awarded)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,

@@ -17,6 +17,21 @@
   opacity: 0.75;
 }
 
+form {
+  margin-bottom: 2rem;
+}
+
+form .input-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  
+  input {
+    flex: 1 0 auto;
+  }
+}
+
 .profile__level {
   .nav {
     list-style-type: none;

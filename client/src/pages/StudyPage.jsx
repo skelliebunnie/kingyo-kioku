@@ -82,6 +82,10 @@ export default function StudyPage() {
       : null);
 
   const inputRef = useRef(null);
+  
+  useEffect(() => {
+    api.post('/cards/session/start').catch(() => {});
+  }, []);
 
   // Fetches the next card. Callers that want the loading state set it first.
   const fetchCard = useCallback(async () => {

@@ -12,7 +12,7 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const [[u]] = await pool.query(
-      'SELECT id, username, email, xp, level, cards_seen, role, created_at FROM users WHERE id = ?',
+      'SELECT id, username, email, xp, level, cards_seen, role, learning_limit, created_at FROM users WHERE id = ?',
       [req.userId]
     );
     if (!u) throw new HttpError(401, 'User not found');
@@ -36,6 +36,7 @@ router.get(
         createdAt: u.created_at,
         xp: num(u.xp),
         role: u.role,
+        learningLimit: num(u.learning_limit),
         level,
         xpIntoLevel,
         xpForNext,
@@ -49,6 +50,24 @@ router.get(
         accuracy: total ? num(rev.correct) / total : null,
       },
     });
+  })
+);
+
+router.patch(
+  '/learning-limit',
+  asyncHandler(async (req, res) => {
+    const learningLimit = Number(req.body?.learningLimit);
+
+    if (!Number.isInteger(learningLimit) || learningLimit < 1 || learningLimit > 200) {
+      throw new HttpError(400, 'Learning limit must be between 1 and 200');
+    }
+
+    await pool.query(
+      'UPDATE users SET learning_limit = ? WHERE id = ?',
+      [learningLimit, req.userId]
+    );
+
+    res.json({ learningLimit });
   })
 );
 
@@ -89,6 +108,21 @@ router.post(
     } finally {
       conn.release();
     }
+  })
+);
+
+router.post(
+  '/session/start',
+  asyncHandler(async (req, res) => {
+    await pool.query(
+      `UPDATE users
+       SET session_cards_seen = 0,
+           session_started_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [req.userId]
+    );
+
+    res.json({ sessionCardsSeen: 0 });
   })
 );
 

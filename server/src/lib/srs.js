@@ -5,7 +5,7 @@ export const MAX_LEVEL = 5;            // levels 1..5 (0 = unseen)
 
 // Cards (reviews of ANY word) until a word is due again, by the level it has AFTER the answer.
 // this MUST match the number of INTERVAL LEVELS - in our case we have a total of 6 (0 = unseen, 1-5 = how well known)
-export const INTERVALS = [3, 8, 20, 50, 120, 220];
+export const INTERVALS = [8, 12, 24, 60, 120, 220];
 
 export const INTRO_AFTER_VIEWS = 3;    // introduce a new word after seeing all queued cards at least 3 times each
 export const INTRO_EVERY = 5;          // introduce a new word at most once per this many cards...
