@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS words (
   reading  VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   glosses  JSON NOT NULL,
   jlpt     TINYINT UNSIGNED NULL,   -- JLPT 5-1 scale (5 = N5 easiest, 1 = N1 hardest), derived per word
+  has_kanji TINYINT(1) NOT NULL DEFAULT 1, -- this will be used to pull only cards with kanji for the kanji reading cards
+  position_of_speech VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
   PRIMARY KEY (id),
   UNIQUE KEY uq_words_written_reading (written, reading),
   KEY idx_words_jlpt (jlpt)
@@ -41,7 +43,7 @@ CREATE TABLE IF NOT EXISTS words (
 CREATE TABLE IF NOT EXISTS sentences (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   tatoeba_id  INT UNSIGNED NULL,  -- NULL for sentences entered by hand (UNIQUE allows many NULLs)
-  source      ENUM('tatoeba','manual') NOT NULL DEFAULT 'tatoeba',
+  source      ENUM('tatoeba','JMDICT','manual') NOT NULL DEFAULT 'manual',
   ja          TEXT NOT NULL,
   en          TEXT NULL,
   jlpt        INT UNSIGNED NULL,

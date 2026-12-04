@@ -5,7 +5,7 @@ import { Toaster, toast } from "react-hot-toast";
 
 import api, { errorMessage } from "../api/client";
 import Loader from "../components/Loader";
-import "../styles/pages/ListsPages.css";
+import "../../styles/pages/User/ListsPages.css";
 
 import { formatDate } from "../utils/utilities";
 

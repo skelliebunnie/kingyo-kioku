@@ -3,16 +3,16 @@
 // user knows the words that use it.
 import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
-import api, { errorMessage } from "../api/client";
-import LevelLegend from "../components/LevelLegend";
-import Loader from "../components/Loader";
-import ProgressGrid from "../components/ProgressGrid";
-import SetSelector from "../components/SetSelector";
-import SortControl from "../components/SortControl";
-import useSelectedSet from "../hooks/useSelectedSet";
-import useSort from "../hooks/useSort";
-import { countByLevel, kanjiLevel } from "../lib/levels";
-import { sortItems } from "../lib/sorting";
+import api, { errorMessage } from "../../api/client";
+import LevelLegend from "../../components/LevelLegend";
+import Loader from "../../components/Loader";
+import ProgressGrid from "../../components/ProgressGrid";
+import SetSelector from "../../components/SetSelector";
+import SortControl from "../../components/SortControl";
+import useSelectedSet from "../../hooks/useSelectedSet";
+import useSort from "../../hooks/useSort";
+import { countByLevel, kanjiLevel } from "../../lib/levels";
+import { sortItems } from "../../lib/sorting";
 
 const toItem = (k) => {
   const { level, known } = kanjiLevel(k); // `known` is finer than the level, so kanji of one color still sort sensibly

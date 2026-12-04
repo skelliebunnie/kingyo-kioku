@@ -1,0 +1,137 @@
+.admin-list-wrapper {
+	width: 80%;
+	margin: 0 auto;
+	padding: 1rem;
+	
+	.input-group {
+		display: flex;
+		width: 100%;
+		margin: 1rem auto;
+		gap: 1rem;
+		
+		
+		input {
+			flex: 1;
+		}
+	}
+	
+	.list {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-top: 1rem;
+		
+		.block {
+			display: grid;
+			grid-template-columns: 1fr 0.75fr 0.35fr;
+			background-color: var(--accent-50);
+			border-radius: 8px;
+			padding: 1rem 2rem;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			border-bottom: 4px solid var(--accent-400);
+			
+			&.align-top {
+				align-items: start;
+			}
+			
+			.jlpt {
+				color: var(--accent-500);
+				
+				.dark-theme & { color: var(--accent-300); }
+			}
+			
+			.dark-theme & {
+				background-color: var(--secondary-700);
+			}
+		}
+		
+		.word-sentences {
+			grid-column: 1 / 4;
+			background: var(--primary-50);
+			border-radius: 8px;
+			
+			button {
+				display: flex;
+				gap: 0.5rem;
+				font-weight: bold;
+				width: 100%;
+				border-bottom: 4px solid var(--accent-200);
+				background-color: var(--secondary-200);
+				border-radius: 8px 8px 0 0;
+			}
+			
+			button::after {
+				content: "∨";
+			}
+			
+			button[aria-expanded="true"]::after {
+				content: "∧";
+			}
+		}
+		
+		.word-sentences__list {
+			margin: 0;
+			padding: 0.5rem 1rem 0.5rem 2rem;
+		}
+
+		.word {
+			padding-left: 1rem;
+			display: flex;
+			flex-direction: column;
+		}
+		
+		&.sentences .word {
+			border-left: 1px solid var(--accent-400);
+		}
+		
+		.glosses {
+			padding-left: 1rem;
+		}
+	}
+	
+	.actions {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		
+		div {
+			display: flex;
+			gap: 1rem;
+			justify-content: end;
+		}
+		
+		.check-delete {
+			display: flex;
+			gap: 1rem;
+		}
+	}
+	
+	nav {
+		margin: 0 auto;
+		margin-top: 1rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+	}
+	
+	.sort {
+		display: flex;
+		gap: 1rem;
+		justify-content: start;
+		align-items: center;
+	}
+}
+
+@media (min-width: 1240px) {
+	.admin-list-wrapper {
+		.word-sentences__list {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			column-gap: 1rem;
+			row-gap: 0.25rem;
+		}
+	}
+}

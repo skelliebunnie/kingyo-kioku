@@ -2,16 +2,16 @@
 // Every word in a list as a grid of cells, colored by the user's level for that word.
 import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
-import api, { errorMessage } from "../api/client";
-import LevelLegend from "../components/LevelLegend";
-import Loader from "../components/Loader";
-import ProgressGrid from "../components/ProgressGrid";
-import SetSelector from "../components/SetSelector";
-import SortControl from "../components/SortControl";
-import useSelectedSet from "../hooks/useSelectedSet";
-import useSort from "../hooks/useSort";
-import { countByLevel } from "../lib/levels";
-import { sortItems } from "../lib/sorting";
+import api, { errorMessage } from "../../api/client";
+import LevelLegend from "../../components/LevelLegend";
+import Loader from "../../components/Loader";
+import ProgressGrid from "../../components/ProgressGrid";
+import SetSelector from "../../components/SetSelector";
+import SortControl from "../../components/SortControl";
+import useSelectedSet from "../../hooks/useSelectedSet";
+import useSort from "../../hooks/useSort";
+import { countByLevel } from "../../lib/levels";
+import { sortItems } from "../../lib/sorting";
 
 const MAX_WORDS = 5000; // the server's cap; a whole list fits in one request
 

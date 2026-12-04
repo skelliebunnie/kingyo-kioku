@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-import "../styles/pages/UserInfoPage.css";
+import { useAuth } from "../../context/AuthContext";
+import "../../styles/pages/User/UserInfoPage.css";
 
 const number = new Intl.NumberFormat();
 

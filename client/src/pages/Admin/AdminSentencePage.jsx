@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 
-import "../styles/pages/AdminSentencePage.css";
+import "../../styles/pages/Admin/AdminListPages.css";
 
 const PAGE_SIZE = 25;
 
@@ -116,11 +116,11 @@ export default function AdminSentencePage() {
   const items = data?.items ?? [];
 
   return (
-    <section className="admin-sentences">
+    <section className="admin-list-wrapper sentences">
       <Link to="/admin" className="icon-link"><ArrowLeft /> Admin Dashboard</Link>
       <h2>Sentence Administration</h2>
 
-      <form onSubmit={submitSearch} style={{ display: "flex", gap: "0.5rem" }}>
+      <form onSubmit={submitSearch}>
         <div className="input-group">
           <input
               id="sentence-search"
@@ -196,9 +196,18 @@ export default function AdminSentencePage() {
           )}
 
           {pagination && pagination.pages > 1 && (
-            <nav aria-label="Sentence pages">
+            <nav aria-label="Word pages">
               <button
                 type="button"
+                className="button button__warn"
+                disabled={page <= 1}
+                onClick={() => changePage(1)}
+              >
+                First
+              </button>
+              <button
+                type="button"
+                className="button button__alert"
                 disabled={page <= 1}
                 onClick={() => changePage(page - 1)}
               >
@@ -211,10 +220,19 @@ export default function AdminSentencePage() {
 
               <button
                 type="button"
+                className="button button__alert"
                 disabled={page >= pagination.pages}
                 onClick={() => changePage(page + 1)}
               >
                 Next
+              </button>
+              <button
+                type="button"
+                className="button button__warn"
+                disabled={page >= pagination.pages}
+                onClick={() => changePage(pagination.pages)}
+              >
+                Last
               </button>
             </nav>
           )}

@@ -1,21 +1,21 @@
 // src/pages/StudyPage.jsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toHiragana } from "wanakana";
-import api, { errorMessage } from "../api/client";
-import { useAuth } from "../context/AuthContext";
-import { useSettings } from "../context/SettingsContext";
-import RecentWords from "../components/RecentWords";
-import Loader from "../components/Loader";
-import SentenceCard from "../components/SentenceCard";
-import SetPicker from "../components/SetPicker";
-import XpToast, { toastDuration } from "../components/XpToast";
-import XpBar from "../components/XpBar";
+import api, { errorMessage } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
+import { useSettings } from "../../context/SettingsContext";
+import RecentWords from "../../components/RecentWords";
+import Loader from "../../components/Loader";
+import SentenceCard from "../../components/SentenceCard";
+import SetPicker from "../../components/SetPicker";
+import XpToast, { toastDuration } from "../../components/XpToast";
+import XpBar from "../../components/XpBar";
 
-import { GIVE_UP } from "../lib/guess";
-import { levelColor, levelName } from "../lib/levels";
+import { GIVE_UP } from "../../lib/guess";
+import { levelColor, levelName } from "../../lib/levels";
 
-import "../styles/levels.css";
-import "../styles/pages/StudyPage.css";
+import "../../styles/levels.css";
+import "../../styles/pages/User/StudyPage.css";
 
 // How many recent answers the bar at the top keeps (newest first).
 const MAX_RECENT = 10;

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
-import api, { errorMessage } from "../api/client";
+import api, { errorMessage } from "../../api/client";
 import { ArrowLeft } from "lucide-react";
 
-import WordPicker from "../components/WordPicker";
+import WordPicker from "../../components/WordPicker";
 
-import "../styles/pages/AdminSentenceEditorPage.css";
+import "../styles/pages/Admin/AdminSentenceWordEditorPage.css";
 
 export default function AdminSentenceEditorPage() {
   const { id } = useParams();
@@ -233,7 +233,7 @@ export default function AdminSentenceEditorPage() {
   if (loading) return <p>Loading sentence…</p>;
 
   return (
-    <section className="sentence-editor wrapper">
+    <section className="admin-editor wrapper">
       <div className="links">
         <Link to="/admin" className="icon-link">
           <ArrowLeft /> Admin Dashboard

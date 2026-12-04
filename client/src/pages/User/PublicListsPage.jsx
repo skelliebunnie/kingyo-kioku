@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import api, { errorMessage } from "../api/client";
+import api, { errorMessage } from "../../api/client";
 import { toast, Toaster } from "react-hot-toast";
 
-import Loader from "../components/Loader";
-import "../styles/pages/ListsPages.css";
+import Loader from "../../components/Loader";
+import "../../styles/pages/User/ListsPages.css";
 
-import { formatDate } from "../utils/utilities";
+import { formatDate } from "../../utils/utilities";
 
 export default function PublicListsPage() {
   const [result, setResult] = useState(null); // { lists } or { error }

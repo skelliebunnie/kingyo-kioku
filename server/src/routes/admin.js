@@ -351,4 +351,334 @@ router.delete(
   })
 );
 
+router.get(
+  "/words",
+  asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
+    const offset = (page - 1) * limit;
+    const query = String(req.query.q ?? "").normalize("NFKC").trim();
+
+    let whereSql = "";
+    const params = [];
+
+    if (query) {
+      const pattern = `%${escapeLike(query)}%`;
+      whereSql = `WHERE w.written LIKE ? ESCAPE '\\\\'
+                  OR w.reading LIKE ? ESCAPE '\\\\'
+                  OR CAST(w.glosses AS CHAR) LIKE ? ESCAPE '\\\\'`;
+      params.push(pattern, pattern, pattern);
+    }
+
+    const [[countRow]] = await pool.query(
+      `SELECT COUNT(*) AS total FROM words w ${whereSql}`,
+      params
+    );
+
+    const sort = String(req.query.sort ?? "reading");
+    const dir = req.query.dir === "desc" ? "DESC" : "ASC";
+    const allowedSorts = new Set(["jlpt", "reading", "hasSentence"]);
+    const selectedSort = allowedSorts.has(sort) ? sort : "reading";
+
+    const sentenceCountSql = `
+  (SELECT COUNT(*)
+   FROM sentence_words sw
+   WHERE sw.word_id = w.id)
+`;
+
+    let orderSql;
+
+    if (selectedSort === "jlpt") {
+      orderSql =
+        `w.jlpt ${dir}, w.reading ${dir}, w.written ${dir}`;
+    } else if (selectedSort === "hasSentence") {
+      orderSql =
+        `${sentenceCountSql} ${dir}, w.reading ASC, w.written ASC`;
+    } else {
+      orderSql =
+        `w.reading ${dir}, w.written ${dir}`;
+    }
+
+    const [rows] = await pool.query(
+      `SELECT
+        w.id,
+        w.written,
+        w.reading,
+        w.glosses,
+        w.jlpt,
+        w.has_kanji,
+        ${sentenceCountSql} AS sentenceCount,
+        (
+          SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'associationId', sw.id,
+              'sentenceId', s.id,
+              'ja', s.ja,
+              'en', s.en,
+              'surface', sw.surface,
+              'surfaceReading', sw.surface_reading,
+              'startIdx', sw.start_idx,
+              'endIdx', sw.end_idx
+            )
+          )
+          FROM sentence_words sw
+          JOIN sentences s ON s.id = sw.sentence_id
+          WHERE sw.word_id = w.id
+        ) AS sentences
+      FROM words w
+      ${whereSql}
+      ORDER BY ${orderSql}
+      LIMIT ? OFFSET ?`,
+      [...params, limit, offset]
+    );
+
+    res.json({
+      items: rows.map((word) => ({
+        ...word,
+        sentences: Array.isArray(word.sentences) ? word.sentences : [],
+      })),
+      pagination: {
+        page,
+        limit,
+        total: countRow.total,
+        pages: Math.ceil(countRow.total / limit),
+      },
+      sort: selectedSort,
+      direction: dir.toLowerCase(),
+    });
+  })
+);
+
+router.get(
+  "/words/:id",
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      throw new HttpError(400, "Invalid word ID");
+    }
+
+    const [[word]] = await pool.query(
+      `SELECT id, written, reading, glosses, jlpt, has_kanji
+       FROM words
+       WHERE id = ?`,
+      [id]
+    );
+
+    if (!word) throw new HttpError(404, "Word not found");
+    res.json({ item: word });
+  })
+);
+
+router.post(
+  "/words",
+  asyncHandler(async (req, res) => {
+    const { written, reading, glosses, jlpt, hasKanji } = req.body;
+
+    if (typeof written !== "string" || !written.trim()) {
+      throw new HttpError(400, "Written text is required");
+    }
+
+    if (typeof reading !== "string" || !reading.trim()) {
+      throw new HttpError(400, "Reading is required");
+    }
+
+    if (jlpt !== null && (!Number.isInteger(jlpt) || jlpt < 1 || jlpt > 5)) {
+      throw new HttpError(400, "JLPT must be null or between 1 and 5");
+    }
+
+    if (typeof hasKanji !== "boolean") {
+      throw new HttpError(400, "hasKanji must be a boolean");
+    }
+
+    if (!Array.isArray(glosses) ||
+      glosses.some((gloss) => typeof gloss !== "string")) {
+      throw new HttpError(400, "Glosses must be an array of strings");
+    }
+
+    const [[duplicate]] = await pool.query(
+      `SELECT id
+       FROM words
+       WHERE written = ? AND reading = ?
+       LIMIT 1`,
+      [written.trim(), reading.trim()]
+    );
+
+    if (duplicate) {
+      return res.status(409).json({
+        error: "duplicate_word",
+        message: "A word with this written form and reading already exists.",
+        duplicateId: duplicate.id,
+      });
+    }
+
+    try {
+      const [result] = await pool.query(
+        `INSERT INTO words
+         (written, reading, glosses, jlpt, has_kanji)
+         VALUES (?, ?, CAST(? AS JSON), ?, ?)`,
+        [written.trim(), reading.trim(), JSON.stringify(glosses), jlpt, hasKanji]
+      );
+
+      res.status(201).json({ id: result.insertId });
+    } catch (requestError) {
+      if (requestError.code === "ER_DUP_ENTRY") {
+        const [[duplicate]] = await pool.query(
+          `SELECT id
+           FROM words
+           WHERE written = ? AND reading = ?
+           LIMIT 1`,
+          [written.trim(), reading.trim()]
+        );
+
+        throw new HttpError(
+          409,
+          "A word with this written form and reading already exists",
+          { duplicateId: duplicate?.id ?? null }
+        );
+      }
+
+      throw requestError;
+    }
+  })
+);
+
+router.put(
+  "/words/:id",
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const { written, reading, glosses, jlpt, hasKanji } = req.body;
+
+    if (!Number.isInteger(id) || id < 1) {
+      throw new HttpError(400, "Invalid word ID");
+    }
+
+    if (typeof written !== "string" || !written.trim()) {
+      throw new HttpError(400, "Written text is required");
+    }
+
+    if (typeof reading !== "string" || !reading.trim()) {
+      throw new HttpError(400, "Reading is required");
+    }
+
+    if (jlpt !== null && (!Number.isInteger(jlpt) || jlpt < 1 || jlpt > 5)) {
+      throw new HttpError(400, "JLPT must be null or between 1 and 5");
+    }
+
+    if (typeof hasKanji !== "boolean") {
+      throw new HttpError(400, "hasKanji must be a boolean");
+    }
+
+    if (!Array.isArray(glosses) ||
+      glosses.some((gloss) => typeof gloss !== "string")) {
+      throw new HttpError(400, "Glosses must be an array of strings");
+    }
+
+    const [[duplicate]] = await pool.query(
+      `SELECT id
+       FROM words
+       WHERE written = ? AND reading = ? AND id <> ?
+       LIMIT 1`,
+      [written.trim(), reading.trim(), id]
+    );
+
+    if (duplicate) {
+      return res.status(409).json({
+        error: "duplicate_word",
+        message: "A word with this written form and reading already exists.",
+        duplicateId: duplicate.id,
+      });
+    }
+
+    try {
+      const [result] = await pool.query(
+        `UPDATE words
+         SET written = ?,
+             reading = ?,
+             glosses = CAST(? AS JSON),
+             jlpt = ?,
+             has_kanji = ?
+         WHERE id = ?`,
+        [
+          written.trim(),
+          reading.trim(),
+          JSON.stringify(glosses),
+          jlpt,
+          hasKanji,
+          id,
+        ]
+      );
+
+      if (result.affectedRows === 0) {
+        throw new HttpError(404, "Word not found");
+      }
+
+      res.json({ ok: true });
+    } catch (requestError) {
+      if (requestError.code === "ER_DUP_ENTRY") {
+        const [[duplicate]] = await pool.query(
+          `SELECT id
+           FROM words
+           WHERE written = ? AND reading = ? AND id <> ?
+           LIMIT 1`,
+          [written.trim(), reading.trim(), id]
+        );
+
+        throw new HttpError(
+          409,
+          "A word with this written form and reading already exists",
+          { duplicateId: duplicate?.id ?? null }
+        );
+      }
+
+      throw requestError;
+    }
+  })
+);
+
+router.delete(
+  "/words/:id",
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      throw new HttpError(400, "Invalid word ID");
+    }
+
+    const connection = await pool.getConnection();
+
+    try {
+      await connection.beginTransaction();
+
+      await connection.query(
+        "DELETE FROM sentence_words WHERE word_id = ?",
+        [id]
+      );
+      await connection.query(
+        "DELETE FROM set_words WHERE word_id = ?",
+        [id]
+      );
+      await connection.query(
+        "DELETE FROM user_word_progress WHERE word_id = ?",
+        [id]
+      );
+
+      const [result] = await connection.query(
+        "DELETE FROM words WHERE id = ?",
+        [id]
+      );
+
+      if (result.affectedRows === 0) {
+        throw new HttpError(404, "Word not found");
+      }
+
+      await connection.commit();
+      res.status(204).send();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  })
+);
+
 export default router;

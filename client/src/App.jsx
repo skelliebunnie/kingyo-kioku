@@ -14,30 +14,34 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
+import KanjiSearchPage from "./pages/KanjiSearchPage";
+import KanjiDetailPage from "./pages/KanjiDetailPage";
 import NotFoundPage_404 from "./pages/NotFoundPage_404";
 
 // SIGNED-IN PAGES
-import UserInfoPage from "./pages/UserInfoPage";
-import ProgressLayout from "./pages/ProgressLayout";
-import KanjiProgressPage from "./pages/KanjiProgressPage";
-import KanjiSearchPage from "./pages/KanjiSearchPage";
-import KanjiDetailPage from "./pages/KanjiDetailPage";
-import WordProgressPage from "./pages/WordProgressPage";
+import UserInfoPage from "./pages/User/UserInfoPage";
+import ProgressLayout from "./pages/User/ProgressLayout";
+import KanjiProgressPage from "./pages/User/KanjiProgressPage";
+import WordProgressPage from "./pages/User/WordProgressPage";
 
-const MyListsPage = lazy(() => import("./pages/MyListsPage"));
-const PublicListsPage = lazy(() => import("./pages/PublicListsPage"));
-import ListEditorPage from "./pages/ListEditorPage";
+const MyListsPage = lazy(() => import("./pages/User/MyListsPage"));
+const PublicListsPage = lazy(() => import("./pages/User/PublicListsPage"));
+import ListEditorPage from "./pages/User/ListEditorPage";
 
 // FLASHCARD PAGES
-import StudyPage from "./pages/StudyPage";
+import StudyPage from "./pages/User/StudyPage";
 import SiteFooter from "./components/SiteFooter";
 
 // ADMIN PAGES
 import AdminRoute from "./components/AdminRoute";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminSentencePage from "./pages/AdminSentencePage";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
+import AdminSentencePage from "./pages/Admin/AdminSentencePage";
 const AdminSentenceEditorPage = lazy(
-  () => import("./pages/AdminSentenceEditorPage"),
+  () => import("./pages/Admin/AdminSentenceEditorPage"),
+);
+import AdminWordPage from "./pages/Admin/AdminWordPage";
+const AdminWordEditorPage = lazy(
+  () => import("./pages/Admin/AdminWordEditorPage"),
 );
 
 const AppShell = () => {
@@ -89,6 +93,13 @@ const AppShell = () => {
                   element={<AdminSentenceEditorPage />}
                 />
               </Route>
+              
+              <Route path="/admin/words" element={<AdminWordPage />} />
+              <Route path="/admin/words/new" element={<AdminWordEditorPage />} />
+              <Route
+                path="/admin/words/:id/edit"
+                element={<AdminWordEditorPage />}
+              />
             </Route>
 
             {/* Redirect unknown client-side routes to /404 */}

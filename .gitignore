@@ -5,10 +5,14 @@ package-lock.json
 *.log
 needs-sentences.tsv
 words.json
+*.py
+words_dict.json
+jmdict_examples
 
 # folders
 node_modules
 tatoeba
+jmdict
 temp
 dist
 .venv

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import api, { errorMessage } from "../api/client";
+import api, { errorMessage } from "../../api/client";
 
-import "../styles/pages/AdminDashboardPage.css";
+import "../../styles/pages/Admin/AdminDashboardPage.css";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -26,26 +26,25 @@ export default function AdminDashboard() {
   }, []);
 
   return (
-    <div className="container admin-dashboard">
+    <div className="admin-dashboard wrapper">
       <h2>Admin Dashboard</h2>
 
       {error && <p role="alert">{error}</p>}
 
       {stats && (
         <section className="data">
-          <div className="data__container">
+          <div className="data__container landscape">
             <span>Users:</span>
             <strong> {stats.userCount}</strong>
           </div>
 
-          <div className="data__container">
+          <div className="data__container landscape">
             <span>Total Words:</span>
             <strong> {stats.wordCount}</strong>
           </div>
 
           <div className="data__container span_2">
 						<h3 className="borderless">Words Breakdown</h3>
-						<br />
             {stats &&
               (() => {
                 const total = Number(stats.wordCount) || 0;
@@ -99,6 +98,7 @@ export default function AdminDashboard() {
 
       <p>
         <Link to="/admin/sentences">Manage sentences</Link>
+        | <Link to="/admin/words">Manage words</Link>
       </p>
     </div>
   );

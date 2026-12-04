@@ -4,10 +4,10 @@
 //   <Route path="/lists/:id/edit" element={<ListEditorPage />} />
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import api, { errorMessage } from "../api/client";
-import Loader from "../components/Loader";
-import WordPicker from "../components/WordPicker";
-import "../styles/pages/ListEditorPage.css";
+import api, { errorMessage } from "../../api/client";
+import Loader from "../../components/Loader";
+import WordPicker from "../../components/WordPicker";
+import "../../styles/pages/User/ListEditorPage.css";
 
 export default function ListEditorPage() {
   const { id } = useParams();

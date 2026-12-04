@@ -10,9 +10,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { ChevronLeft } from "lucide-react";
-import api, { errorMessage } from "../api/client";
-import Loader from "../components/Loader";
-import "../styles/pages/ProgressLayout.css";
+import api, { errorMessage } from "../../api/client";
+import Loader from "../../components/Loader";
+import "../../styles/pages/User/ProgressLayout.css";
 
 export default function ProgressLayout() {
   const { search } = useLocation(); // keeps ?set=... when switching tabs
