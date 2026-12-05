@@ -9,7 +9,7 @@ const MAX_LEVEL = 100;   // set to Infinity for no cap
 // levelBefore: 0 (dark red) .. 4 (dark green)
 export function xpForCorrect({ levelBefore, isFirstSighting }) {
   if (isFirstSighting) return 50;
-  return Math.min(30 - 5 * levelBefore, 5); // cutting xp gained in half now that we have anki-style cards
+  return Math.max(30 - 5 * levelBefore, 5);; // reducing xp now that we have anki-style cards (people can cheese those)
 }
 
 // XP required to advance from `level` to `level + 1`.
