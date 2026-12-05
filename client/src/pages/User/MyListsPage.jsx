@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { Toaster, toast } from "react-hot-toast";
+import { ArrowLeft } from "lucide-react";
 
-import api, { errorMessage } from "../api/client";
-import Loader from "../components/Loader";
+import api, { errorMessage } from "../../api/client";
+import Loader from "../../components/Loader";
 import "../../styles/pages/User/ListsPages.css";
 
-import { formatDate } from "../utils/utilities";
+import { formatDate } from "../../utils/utilities";
 
 export default function MyListsPage() {
   const { state } = useLocation(); // { saved, activated } right after creating a list
@@ -121,6 +122,7 @@ export default function MyListsPage() {
 
   return (
     <section className="lists wrapper">
+      <Link to="/profile" className="icon-link"><ArrowLeft />Profile</Link>
       <div className="lists__header">
         <h1>My lists</h1>
         <Link className="lists__new button button__success" to="/lists/new">

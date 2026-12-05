@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 
 import WordPicker from "../../components/WordPicker";
 
-import "../styles/pages/Admin/AdminSentenceWordEditorPage.css";
+import "../../styles/pages/Admin/AdminSentenceWordEditorPage.css";
 
 export default function AdminSentenceEditorPage() {
   const { id } = useParams();
@@ -246,7 +246,7 @@ export default function AdminSentenceEditorPage() {
       </div>
       <h1>{editing ? "Edit Sentence" : "Add Sentence"}</h1>
 
-      <form onSubmit={submit} className="sentence-editor__form">
+      <form onSubmit={submit} className="admin-editor__form">
         {error && <p role="alert">{error}</p>}
 
         <label htmlFor="sentence-ja">Japanese sentence</label>

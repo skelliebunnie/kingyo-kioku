@@ -117,8 +117,15 @@ export default function AdminSentencePage() {
 
   return (
     <section className="admin-list-wrapper sentences">
-      <Link to="/admin" className="icon-link"><ArrowLeft /> Admin Dashboard</Link>
+      <p className="links-wrapper">
+        <Link to="/admin" className="icon-link"><ArrowLeft /> Admin Dashboard</Link>
+        | <Link to="/admin/words">Manage words</Link>
+      </p>
       <h2>Sentence Administration</h2>
+      
+      <Link className="button tab-button" to="/admin/sentences/new">
+        Add Sentence
+      </Link>
 
       <form onSubmit={submitSearch}>
         <div className="input-group">

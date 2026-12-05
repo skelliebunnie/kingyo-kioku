@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import api, { errorMessage } from "../../api/client";
+import { ArrowLeft } from "lucide-react";
 
 import "../../styles/pages/Admin/AdminDashboardPage.css";
 
@@ -27,6 +28,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-dashboard wrapper">
+      <Link to="/profile" className="icon-link"><ArrowLeft /> Profile</Link>
       <h2>Admin Dashboard</h2>
 
       {error && <p role="alert">{error}</p>}

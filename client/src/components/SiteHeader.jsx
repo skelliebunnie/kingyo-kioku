@@ -2,26 +2,33 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
 
-import { ChevronDown, LogOut, UserIcon, NotebookText, LogIn, Search } from "lucide-react";
+import { ChevronDown, LogOut, UserIcon, NotebookText, LogIn, Search, Languages, WholeWord } from "lucide-react";
 
 import "../styles/components/SiteHeader.css";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const userMenuRef = useRef(null);
+  const studyMenuRef = useRef(null);
   
   useEffect(() => {
     function closeOnOutsideClick(event) {
-      const menu = userMenuRef.current;
+      const userMenu = userMenuRef.current;
+      const studyMenu = studyMenuRef.current;
 
-      if (menu?.open && !menu.contains(event.target)) {
-        menu.open = false;
+      if (userMenu?.open && !userMenu.contains(event.target)) {
+        userMenu.open = false;
+      }
+      
+      if (studyMenu?.open && !studyMenu.contains(event.target)) {
+        studyMenu.open = false;
       }
     }
 
     function closeOnEscape(event) {
       if (event.key === "Escape" && userMenuRef.current) {
         userMenuRef.current.open = false;
+        studyMenuRef.current.open = false;
       }
     }
 
@@ -45,21 +52,35 @@ const Navbar = () => {
       </h1>
 
       <div className="nav-set">
+        <div className="search">
+          <Link to="/search" className="icon-link">
+            <Search /> Search
+          </Link>
+        </div>
         {user ? (
           <nav className="site-nav">
-            <ul className="menu">
-              <li>
-                <Link to="/study" className="icon-link">
-                  <NotebookText /> Study
-                </Link>
-              </li>
-              <li>
-                <Link to="/search" className="icon-link">
-                  <Search /> Search
-                </Link>
-              </li>
-            </ul>
+            <div className="study">
+              <Link to="/study" role="menuitem" className="icon-link">
+                <NotebookText /> Study
+              </Link>
+            </div>
+            {/* <details ref={studyMenuRef} className="user-menu">
+              <summary className="icon-link">
+                <NotebookText />
+                <span>Study</span>
+                <ChevronDown className="user-menu__chevron" />
+              </summary>
 
+              <div className="user-menu__panel" role="menu">
+                <Link to="/study" role="menuitem">
+                  <Languages /> Kanji
+                </Link>
+                <Link to="/word-study" role="menuitem">
+                  <WholeWord /> Vocabulary
+                </Link>
+              </div>
+            </details> */}
+            
             <details ref={userMenuRef} className="user-menu">
               <summary className="icon-link">
                 <UserIcon />

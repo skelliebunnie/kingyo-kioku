@@ -7,7 +7,7 @@ import api, { errorMessage } from "../../api/client";
 import LevelLegend from "../../components/LevelLegend";
 import Loader from "../../components/Loader";
 import ProgressGrid from "../../components/ProgressGrid";
-import SetSelector from "../../components/SetSelector";
+import ProgressSetSelector from "../../components/ProgressSetSelector";
 import SortControl from "../../components/SortControl";
 import useSelectedSet from "../../hooks/useSelectedSet";
 import useSort from "../../hooks/useSort";
@@ -51,7 +51,7 @@ export default function KanjiProgressPage() {
 
   return (
     <>
-      <SetSelector sets={sets} selectedId={setId} onSelect={selectSet} allowAll />
+      <ProgressSetSelector sets={sets} selectedId={setId} onSelect={selectSet} allowAll />
       <p className="progress__hint">
         Each kanji is colored by how well you know the words that use it. Words you haven't seen yet count against it, and kanji with no seen words are left uncolored.
       </p>

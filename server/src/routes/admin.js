@@ -516,9 +516,42 @@ router.post(
         `INSERT INTO words
          (written, reading, glosses, jlpt, has_kanji)
          VALUES (?, ?, CAST(? AS JSON), ?, ?)`,
-        [written.trim(), reading.trim(), JSON.stringify(glosses), jlpt, hasKanji]
+        [
+          written.trim(),
+          reading.trim(),
+          JSON.stringify(glosses),
+          jlpt,
+          hasKanji,
+        ]
       );
-
+      
+      if (jlpt !== null) {
+        const [[jlptSet]] = await pool.query(
+          `SELECT id
+           FROM sets
+           WHERE kind = 'system'
+             AND owner_id IS NULL
+             AND name IN (?, ?, ?)
+           LIMIT 1`,
+          [`JLPT N${jlpt}`, `JLPT-N${jlpt}`, `N${jlpt}`]
+        );
+      
+        if (jlptSet) {
+          await pool.query(
+            `INSERT IGNORE INTO set_words (set_id, word_id)
+             VALUES (?, ?)`,
+            [jlptSet.id, result.insertId]
+          );
+        }
+      }
+      
+      if (!jlptSet) {
+        throw new HttpError(
+          400,
+          `JLPT N${jlpt} set has not been created`
+        );
+      }
+      
       res.status(201).json({ id: result.insertId });
     } catch (requestError) {
       if (requestError.code === "ER_DUP_ENTRY") {
@@ -607,6 +640,44 @@ router.put(
           id,
         ]
       );
+      
+      await pool.query(
+        `DELETE sw
+         FROM set_words sw
+         JOIN sets s ON s.id = sw.set_id
+         WHERE sw.word_id = ?
+           AND s.owner_id IS NULL
+           AND s.kind = 'system'
+           AND s.name REGEXP '^.*N[1-5].*$'`,
+        [id]
+      );
+      
+      if (jlpt !== null) {
+        const [[jlptSet]] = await pool.query(
+          `SELECT id
+           FROM sets
+           WHERE kind = 'system'
+             AND owner_id IS NULL
+             AND name IN (?, ?, ?)
+           LIMIT 1`,
+          [`JLPT N${jlpt}`, `JLPT-N${jlpt}`, `N${jlpt}`]
+        );
+      
+        if (jlptSet) {
+          await pool.query(
+            `INSERT IGNORE INTO set_words (set_id, word_id)
+             VALUES (?, ?)`,
+            [jlptSet.id, id]
+          );
+        }
+      }
+      
+      if (!jlptSet) {
+        throw new HttpError(
+          400,
+          `JLPT N${jlpt} set has not been created`
+        );
+      }
 
       if (result.affectedRows === 0) {
         throw new HttpError(404, "Word not found");

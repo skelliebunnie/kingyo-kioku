@@ -47,7 +47,7 @@ async function buildCard(userId, row) {
   // Rotate through the word's sentences: never-answered ones first, then the one this user answered
   // longest ago (never the one just shown), so people see different examples instead of memorizing one.
   const [[sw]] = await pool.query(
-    `SELECT sw.sentence_id, sw.start_idx, sw.end_idx, s.ja, s.en, s.jlpt
+    `SELECT sw.sentence_id, sw.start_idx, sw.end_idx, sw.surface_reading, s.ja, s.en, s.jlpt
      FROM sentence_words sw
      JOIN sentences s ON s.id = sw.sentence_id
      LEFT JOIN (
@@ -73,7 +73,9 @@ async function buildCard(userId, row) {
     sentence: {
       before: sw.ja.slice(0, sw.start_idx),
       target: sw.ja.slice(sw.start_idx, sw.end_idx),
-      after: sw.ja.slice(sw.end_idx)
+      after: sw.ja.slice(sw.end_idx),
+      surface: sw.surface,
+      reading: sw.surface_reading
     },
     // Sent with the card so the client can show it if the user has asked to (null if there isn't one).
     translation: sw.en ?? null,

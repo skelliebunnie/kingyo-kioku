@@ -204,7 +204,7 @@ a.button {
   color: var(--primary-700);
   text-decoration: none;
   border: 1px solid color-mix(in srgb, var(--primary-700) 50%, transparent);
-  background: var(--primary-50);
+  background: var(--primary-100);
   border-bottom-width: 4px;
   border-radius: 999px;
   display: flex;
@@ -214,6 +214,12 @@ a.button {
     color: var(--accent-500);
     border-color: var(--accent-500);
   }
+}
+
+.links-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 /* site-content */

@@ -36,7 +36,7 @@ function Option({ name, groupName, checked, onChange, introduced, total, counts 
   );
 }
 
-export default function SetSelector({ sets, selectedId, onSelect, allowAll = false }) {
+export default function ProgressSetSelector({ sets, selectedId, onSelect, allowAll = false }) {
   const groupName = useId();
 
   const all = {

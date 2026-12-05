@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import api, { errorMessage } from "../api/client";
 import "../styles/components/SetPicker.css";
 
-export default function SetPicker({ onSaved }) {
+export default function WordListSelector({ onSaved }) {
 	const [sets, setSets] = useState(null);
 	const [selected, setSelected] = useState(() => new Set());
 	const [error, setError] = useState("");
@@ -16,6 +16,7 @@ export default function SetPicker({ onSaved }) {
 			.get("/sets/active")
 			.then(({ data }) => {
 				if (cancelled) return;
+        
 				setSets(data.sets);
 				setSelected(new Set(data.sets.filter((s) => s.active).map((s) => s.id)));
 			})

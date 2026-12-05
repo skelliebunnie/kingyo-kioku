@@ -30,15 +30,50 @@ router.get(
   })
 );
 
-// Body: { wordId, sentenceId, guess }  (guess = hiragana; katakana is accepted too)
 router.post(
-  '/answer',
+  "/answer",
   asyncHandler(async (req, res) => {
-    const { wordId, sentenceId, guess } = req.body ?? {};
-    if (!Number.isInteger(wordId) || !Number.isInteger(sentenceId)) throw new HttpError(400, 'wordId and sentenceId are required');
-    if (typeof guess !== 'string' || guess.trim() === '' || guess.length > 100)
-      throw new HttpError(400, 'guess must be a non-empty string of at most 100 characters');
-    res.json(await submitAnswer(req.userId, { wordId, sentenceId, guess }));
+    const { wordId, sentenceId, guess, correct } = req.body ?? {};
+
+    if (
+      !Number.isInteger(wordId) ||
+      !Number.isInteger(sentenceId)
+    ) {
+      throw new HttpError(
+        400,
+        "wordId and sentenceId are required"
+      );
+    }
+
+    if (
+      typeof guess !== "string" ||
+      guess.trim() === "" ||
+      guess.length > 100
+    ) {
+      throw new HttpError(
+        400,
+        "guess must be a non-empty string of at most 100 characters"
+      );
+    }
+
+    if (
+      correct !== undefined &&
+      typeof correct !== "boolean"
+    ) {
+      throw new HttpError(
+        400,
+        "correct must be a boolean"
+      );
+    }
+
+    res.json(
+      await submitAnswer(req.userId, {
+        wordId,
+        sentenceId,
+        guess,
+        correct,
+      })
+    );
   })
 );
 

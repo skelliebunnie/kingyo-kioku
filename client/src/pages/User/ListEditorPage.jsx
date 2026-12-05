@@ -42,7 +42,6 @@ export default function ListEditorPage() {
 }
 
 function ListEditorForm({ listId, initial }) {
-  console.log(initial);
   const navigate = useNavigate();
   const editing = listId !== undefined;
 
@@ -74,7 +73,7 @@ function ListEditorForm({ listId, initial }) {
     setError("");
     setSaved(false);
     const payload = { name: name.trim(), description: description.trim(), isPublic, wordIds: words.map((w) => w.id) };
-    console.log(payload);
+    
     try {
       if (editing) {
         const { data } = await api.put(`/sets/${listId}`, payload);

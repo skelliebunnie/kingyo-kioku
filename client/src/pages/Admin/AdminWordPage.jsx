@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import api, { errorMessage } from "../../api/client";
+import { ArrowLeft } from "lucide-react";
 import "../../styles/pages/Admin/AdminListPages.css";
 
 const PAGE_SIZE = 25;
@@ -65,7 +66,6 @@ export default function AdminWordPage() {
     api
       .get("/admin/words", { params })
       .then(({ data: result }) => {
-        console.log(result);
         if (!cancelled) setData(result);
       })
       .catch((requestError) => {
@@ -163,6 +163,10 @@ export default function AdminWordPage() {
 
   return (
     <section className="admin-list-wrapper words">
+      <p className="links-wrapper">
+        <Link to="/admin" className="icon-link"><ArrowLeft /> Admin Dashboard</Link>
+        | <Link to="/admin/sentences">Manage sentences</Link>
+      </p>
       <h1>Word Administration</h1>
 
       <Link className="button tab-button" to="/admin/words/new">

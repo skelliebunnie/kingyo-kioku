@@ -6,7 +6,7 @@ import api, { errorMessage } from "../../api/client";
 import LevelLegend from "../../components/LevelLegend";
 import Loader from "../../components/Loader";
 import ProgressGrid from "../../components/ProgressGrid";
-import SetSelector from "../../components/SetSelector";
+import ProgressSetSelector from "../../components/ProgressSetSelector";
 import SortControl from "../../components/SortControl";
 import useSelectedSet from "../../hooks/useSelectedSet";
 import useSort from "../../hooks/useSort";
@@ -50,7 +50,7 @@ export default function WordProgressPage() {
 
   return (
     <>
-      <SetSelector sets={sets} selectedId={setId} onSelect={selectSet} />
+      <ProgressSetSelector sets={sets} selectedId={setId} onSelect={selectSet} />
 
       {!ready ? (
         <Loader />

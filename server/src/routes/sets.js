@@ -113,23 +113,32 @@ async function listPublicSets(userId) {
 
 async function listActiveSets(userId) {
   const [sets] = await pool.query(
-    `SELECT s.id, s.name, s.description, s.kind, s.is_public, s.created_at, s.updated_at,
-            s.owner_id, u.username AS owner_username,
-            (s.owner_id = ?) AS can_edit,
-            EXISTS (
-              SELECT 1
-              FROM user_active_sets uas
-              WHERE uas.user_id = ? AND uas.set_id = s.id
-            ) AS active
-     FROM sets s
-     LEFT JOIN users u ON u.id = s.owner_id
-     WHERE s.owner_id IS NULL
-        OR s.owner_id = ?
-        OR EXISTS (
-          SELECT 1
-          FROM user_set_collections usc
-          WHERE usc.user_id = ? AND usc.set_id = s.id
-        )
+    `SELECT
+       s.id,
+       s.name,
+       s.description,
+       s.kind,
+       s.is_public,
+       s.created_at,
+       s.updated_at,
+       s.owner_id,
+       u.username AS owner_username,
+       (s.owner_id = ?) AS can_edit,
+       EXISTS (
+         SELECT 1
+         FROM user_active_sets uas
+         WHERE uas.user_id = ? AND uas.set_id = s.id
+       ) AS active
+       FROM sets s
+       LEFT JOIN users u ON u.id = s.owner_id
+       WHERE s.owner_id IS NULL
+          OR s.owner_id = ?
+          OR EXISTS (
+            SELECT 1
+            FROM user_set_collections usc
+            WHERE usc.user_id = ? AND usc.set_id = s.id
+          )
+     GROUP BY s.id
      ORDER BY s.owner_id IS NOT NULL DESC, s.name ASC`,
     [userId, userId, userId, userId]
   );
@@ -137,12 +146,18 @@ async function listActiveSets(userId) {
   const results = [];
   for (const set of sets) {
     const [[count]] = await pool.query(
-      'SELECT COUNT(*) AS word_count FROM set_words WHERE set_id = ?',
+      `SELECT
+         COUNT(*) AS word_count,
+         COUNT(CASE WHEN w.has_kanji = 1 THEN 1 END) AS kanji_count
+       FROM set_words sw
+       JOIN words w ON w.id = sw.word_id
+       WHERE sw.set_id = ?`,
       [set.id]
     );
 
     results.push({
       ...listSummary(set, num(count.word_count)),
+      kanjiCount: num(count.kanji_count),
       active: Boolean(set.active),
     });
   }

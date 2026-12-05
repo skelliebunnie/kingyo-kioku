@@ -5,9 +5,11 @@ import SettingsProvider from "./context/SettingsProvider";
 import { useSettings } from "./context/SettingsContext";
 
 import SiteHeader from "./components/SiteHeader";
+import SiteFooter from "./components/SiteFooter";
+import Loader from "./components/Loader";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthProvider from "./context/AuthProvider";
-import Loader from "./components/Loader";
+
 
 // GENERAL PAGES
 import HomePage from "./pages/HomePage";
@@ -29,8 +31,7 @@ const PublicListsPage = lazy(() => import("./pages/User/PublicListsPage"));
 import ListEditorPage from "./pages/User/ListEditorPage";
 
 // FLASHCARD PAGES
-import StudyPage from "./pages/User/StudyPage";
-import SiteFooter from "./components/SiteFooter";
+import KanjiStudyPage from "./pages/User/KanjiStudyPage";
 
 // ADMIN PAGES
 import AdminRoute from "./components/AdminRoute";
@@ -65,7 +66,7 @@ const AppShell = () => {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<UserInfoPage />} />
-              <Route path="/study" element={<StudyPage />} />
+              <Route path="/study" element={<KanjiStudyPage />} />
 
               <Route path="/lists" element={<MyListsPage />} />
               <Route path="/lists/public" element={<PublicListsPage />} />

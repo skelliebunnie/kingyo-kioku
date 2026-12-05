@@ -41,6 +41,10 @@
 }
 
 .nav-set {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; 
+  
   a {
     text-decoration: none;
     font-size: larger;
@@ -54,11 +58,10 @@
 }
 
 @media (max-width: 767px) {
-  .nav-set .site-nav {
+  .site-nav {
     display: flex;
     align-items: center;
     flex-direction: column;
-    /* gap: 1rem; */
     justify-content: space-between;
   }
 }
@@ -77,7 +80,7 @@
   .nav-set {
     display: flex;
     justify-content: space-between;
-    flex-direction: row-reverse;
+    flex-direction: row;
     gap: 1rem;
   }
 }
@@ -87,6 +90,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 
   .menu {
     list-style-type: none;
