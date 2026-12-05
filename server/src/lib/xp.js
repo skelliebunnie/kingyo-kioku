@@ -8,8 +8,8 @@ const MAX_LEVEL = 100;   // set to Infinity for no cap
 // XP for a CORRECT answer. Less-known words are worth more.
 // levelBefore: 0 (dark red) .. 4 (dark green)
 export function xpForCorrect({ levelBefore, isFirstSighting }) {
-  if (isFirstSighting) return 30;
-  return Math.min((50 - 10 * levelBefore) / 2, 5); // cutting xp gained in half now that we have anki-style cards
+  if (isFirstSighting) return 50;
+  return Math.min(30 - 5 * levelBefore, 5); // cutting xp gained in half now that we have anki-style cards
 }
 
 // XP required to advance from `level` to `level + 1`.
