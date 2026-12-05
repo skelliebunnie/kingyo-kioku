@@ -101,7 +101,7 @@ export default function StudyPage() {
   const fetchCard = useCallback(async () => {
     try {
       const { data } = await api.get("/cards/next");
-
+      console.log(data.card);
       if (data.card) {
         setCard(data.card);
         setStatus("ready");

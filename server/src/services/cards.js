@@ -47,18 +47,27 @@ async function buildCard(userId, row) {
   // Rotate through the word's sentences: never-answered ones first, then the one this user answered
   // longest ago (never the one just shown), so people see different examples instead of memorizing one.
   const [[sw]] = await pool.query(
-    `SELECT sw.sentence_id, sw.start_idx, sw.end_idx, sw.surface_reading, s.ja, s.en, s.jlpt
+    `SELECT sw.sentence_id, sw.start_idx, sw.end_idx,
+            sw.surface_reading, sw.surface,
+            s.ja, s.en, s.jlpt,
+            w.has_kanji
      FROM sentence_words sw
      JOIN sentences s ON s.id = sw.sentence_id
+     JOIN words w ON w.id = sw.word_id
      LEFT JOIN (
        SELECT sentence_id, MAX(id) AS last_id
-       FROM reviews WHERE user_id = ? AND word_id = ? GROUP BY sentence_id
+       FROM reviews
+       WHERE user_id = ? AND word_id = ?
+       GROUP BY sentence_id
      ) r ON r.sentence_id = sw.sentence_id
      WHERE sw.word_id = ?
-     ORDER BY (sw.sentence_id = ?) ASC, COALESCE(r.last_id, 0) ASC, RAND()
+     ORDER BY (sw.sentence_id = ?) ASC,
+              COALESCE(r.last_id, 0) ASC,
+              RAND()
      LIMIT 1`,
     [userId, row.word_id, row.word_id, row.last_sentence_id ?? 0]
   );
+  
   if (!sw) return null;
   await pool.query('UPDATE user_word_progress SET last_sentence_id = ? WHERE user_id = ? AND word_id = ?', [
     sw.sentence_id,
@@ -70,16 +79,16 @@ async function buildCard(userId, row) {
     sentenceId: sw.sentence_id,
     level: row.level,
     isNew: row.times_seen === 0,
+    hasKanji: Boolean(sw.has_kanji),
     sentence: {
       before: sw.ja.slice(0, sw.start_idx),
       target: sw.ja.slice(sw.start_idx, sw.end_idx),
       after: sw.ja.slice(sw.end_idx),
       surface: sw.surface,
-      reading: sw.surface_reading
+      reading: sw.surface_reading,
     },
-    // Sent with the card so the client can show it if the user has asked to (null if there isn't one).
     translation: sw.en ?? null,
-    jlpt: sw.jlpt ?? null
+    jlpt: sw.jlpt ?? null,
   };
 }
 
