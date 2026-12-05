@@ -17,6 +17,17 @@
   opacity: 0.75;
 }
 
+.badges__container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  
+  img {
+    max-width: 150px;
+    width: 100%;
+  }
+}
+
 form {
   margin-bottom: 2rem;
 }

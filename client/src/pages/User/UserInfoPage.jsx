@@ -110,7 +110,11 @@ export default function UserInfoPage() {
         </p>
         {user.role === "admin" ? <Link to="/admin">Admin Dashboard</Link> : ""}
       </header>
-
+      <div className="badges__container">
+        <img src="assets/Badges/L1_badge Common.png" width={150} />
+        {user.level >= 5 ? <img src="assets/Badges/L5_badge Comet.png" width={150} /> : <></>}
+        {user.level >= 10 ? <img src="assets/Badges/L10_badge BubbleEye.png" width={150} /> : <></>}
+      </div>
       <div className="profile__level">
         <p className="profile__level-number">Level {user.level}</p>
         <div
