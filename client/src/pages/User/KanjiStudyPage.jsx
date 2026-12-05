@@ -63,6 +63,7 @@ export default function StudyPage() {
   const { user: authUser, refresh } = useAuth();
 
   const { showTranslation } = useSettings();
+  const [ answerShown, setAnswerShown ] = useState(false);
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "empty" | "error"
   const [emptyReason, setEmptyReason] = useState(null);
   const [card, setCard] = useState(null);
@@ -199,9 +200,14 @@ export default function StudyPage() {
       e.nativeEvent.isComposing ? value : toHiragana(value, { IMEMode: true }),
     );
   }
+  
+  function showAnswer() {
+    setAnswerShown(true);
+  }
 
   async function submitAnswer(text) {
     if (submitting) return;
+    setAnswerShown(false);
     setSubmitting(true);
     setError("");
     try {
@@ -356,7 +362,7 @@ export default function StudyPage() {
           level={card.level}
           jlpt={card.jlpt}
         />
-        {showTranslation && card.translation && (
+        {(showTranslation || answerShown) && card.translation && (
           <p className="flash__translation">{card.translation}</p>
         )}
 
@@ -409,6 +415,14 @@ export default function StudyPage() {
               disabled={submitting}
             >
               Known
+            </button>
+            <button
+              type="button"
+              className="button button__alert"
+              onClick={() => showAnswer()}
+              disabled={submitting}
+            >
+              Show Answer
             </button>
             <button
               type="button"

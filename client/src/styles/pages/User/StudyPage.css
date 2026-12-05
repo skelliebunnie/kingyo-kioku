@@ -96,20 +96,29 @@
 }
 
 .flash__actions {
-  width: 30vw;
   margin: 0 auto;
   display: flex;
-  gap: 0.75rem;
+  gap: 1rem;
   justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+  .flash__actions {
+    margin-top: 4rem;
+    gap: 3rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .flash__actions {
+    gap: 5rem;
+  }
 }
 
 .flashcards button {
   padding: 0.5rem 1rem;
   font: inherit;
   cursor: pointer;
-}
-
-.flashcards button:not(.button__warn) {
   font-weight: 600;
 }
 
