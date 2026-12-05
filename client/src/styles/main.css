@@ -127,6 +127,10 @@ a.button {
   color: var(--neutral-dark);
   outline: 0;
   
+  &:focus {
+    outline: 6px solid var(--accent-400);
+  }
+  
   &[class*="button__"]:disabled,
   &:disabled {
     cursor: default;
