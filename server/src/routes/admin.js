@@ -42,8 +42,14 @@ router.get(
           ) AS single_sentence_words
         ) AS wordsWithOneSentence
     `);
+    
+    const [contactSubmissions] = await pool.query(
+      `SELECT id, name, email, topic, submitted_at
+       FROM contact_submissions
+       ORDER BY submitted_at DESC, id DESC`
+    );
 
-    res.json({ stats });
+    res.json({ stats: { ...stats, contactSubmissions } });
   })
 );
 
@@ -474,33 +480,30 @@ router.post(
   asyncHandler(async (req, res) => {
     const { written, reading, glosses, jlpt, hasKanji } = req.body;
 
-    if (typeof written !== "string" || !written.trim()) {
+    if (typeof written !== "string" || !written.trim())
       throw new HttpError(400, "Written text is required");
-    }
 
-    if (typeof reading !== "string" || !reading.trim()) {
+    if (typeof reading !== "string" || !reading.trim())
       throw new HttpError(400, "Reading is required");
-    }
 
-    if (jlpt !== null && (!Number.isInteger(jlpt) || jlpt < 1 || jlpt > 5)) {
+    if (jlpt !== null && (!Number.isInteger(jlpt) || jlpt < 1 || jlpt > 5))
       throw new HttpError(400, "JLPT must be null or between 1 and 5");
-    }
 
-    if (typeof hasKanji !== "boolean") {
+    if (typeof hasKanji !== "boolean")
       throw new HttpError(400, "hasKanji must be a boolean");
-    }
 
     if (!Array.isArray(glosses) ||
-      glosses.some((gloss) => typeof gloss !== "string")) {
+      glosses.some((gloss) => typeof gloss !== "string"))
       throw new HttpError(400, "Glosses must be an array of strings");
-    }
+
+    const normalizedWritten = written.trim();
+    const normalizedReading = reading.trim();
 
     const [[duplicate]] = await pool.query(
-      `SELECT id
-       FROM words
+      `SELECT id FROM words
        WHERE written = ? AND reading = ?
        LIMIT 1`,
-      [written.trim(), reading.trim()]
+      [normalizedWritten, normalizedReading]
     );
 
     if (duplicate) {
@@ -511,22 +514,26 @@ router.post(
       });
     }
 
+    const connection = await pool.getConnection();
+
     try {
-      const [result] = await pool.query(
+      await connection.beginTransaction();
+
+      const [result] = await connection.query(
         `INSERT INTO words
          (written, reading, glosses, jlpt, has_kanji)
          VALUES (?, ?, CAST(? AS JSON), ?, ?)`,
         [
-          written.trim(),
-          reading.trim(),
+          normalizedWritten,
+          normalizedReading,
           JSON.stringify(glosses),
           jlpt,
           hasKanji,
         ]
       );
-      
+
       if (jlpt !== null) {
-        const [[jlptSet]] = await pool.query(
+        const [[jlptSet]] = await connection.query(
           `SELECT id
            FROM sets
            WHERE kind = 'system'
@@ -535,42 +542,44 @@ router.post(
            LIMIT 1`,
           [`JLPT N${jlpt}`, `JLPT-N${jlpt}`, `N${jlpt}`]
         );
-      
-        if (jlptSet) {
-          await pool.query(
-            `INSERT IGNORE INTO set_words (set_id, word_id)
-             VALUES (?, ?)`,
-            [jlptSet.id, result.insertId]
+
+        if (!jlptSet) {
+          throw new HttpError(
+            400,
+            `JLPT N${jlpt} set has not been created`
           );
         }
-      }
-      
-      if (!jlptSet) {
-        throw new HttpError(
-          400,
-          `JLPT N${jlpt} set has not been created`
+
+        await connection.query(
+          `INSERT IGNORE INTO set_words (set_id, word_id)
+           VALUES (?, ?)`,
+          [jlptSet.id, result.insertId]
         );
       }
-      
+
+      await connection.commit();
       res.status(201).json({ id: result.insertId });
-    } catch (requestError) {
-      if (requestError.code === "ER_DUP_ENTRY") {
-        const [[duplicate]] = await pool.query(
-          `SELECT id
-           FROM words
+    } catch (error) {
+      await connection.rollback();
+
+      if (error.code === "ER_DUP_ENTRY") {
+        const [[duplicateAfterInsert]] = await pool.query(
+          `SELECT id FROM words
            WHERE written = ? AND reading = ?
            LIMIT 1`,
-          [written.trim(), reading.trim()]
+          [normalizedWritten, normalizedReading]
         );
 
-        throw new HttpError(
-          409,
-          "A word with this written form and reading already exists",
-          { duplicateId: duplicate?.id ?? null }
-        );
+        return res.status(409).json({
+          error: "duplicate_word",
+          message: "A word with this written form and reading already exists.",
+          duplicateId: duplicateAfterInsert?.id ?? null,
+        });
       }
 
-      throw requestError;
+      throw error;
+    } finally {
+      connection.release();
     }
   })
 );
@@ -662,6 +671,13 @@ router.put(
            LIMIT 1`,
           [`JLPT N${jlpt}`, `JLPT-N${jlpt}`, `N${jlpt}`]
         );
+        
+        if (!jlptSet) {
+          throw new HttpError(
+            400,
+            `JLPT N${jlpt} set has not been created`
+          );
+        }
       
         if (jlptSet) {
           await pool.query(
@@ -670,13 +686,6 @@ router.put(
             [jlptSet.id, id]
           );
         }
-      }
-      
-      if (!jlptSet) {
-        throw new HttpError(
-          400,
-          `JLPT N${jlpt} set has not been created`
-        );
       }
 
       if (result.affectedRows === 0) {

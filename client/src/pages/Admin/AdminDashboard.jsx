@@ -30,6 +30,10 @@ export default function AdminDashboard() {
     <div className="admin-dashboard wrapper">
       <Link to="/profile" className="icon-link"><ArrowLeft /> Profile</Link>
       <h2>Admin Dashboard</h2>
+      <div className="actions">
+        <Link to="/admin/sentences">Manage sentences</Link>
+        <Link to="/admin/words">Manage words</Link>
+      </div>
 
       {error && <p role="alert">{error}</p>}
 
@@ -95,13 +99,34 @@ export default function AdminDashboard() {
                 );
               })()}
           </div>
+          
+          <div className="data__container span_2 contact-submissions">
+          <h3 className="borderless">Contact Submissions</h3>
+
+          {stats.contactSubmissions?.length ? (
+            <ol className="contact-submissions__list">
+              {stats.contactSubmissions.map((submission) => (
+                <li
+                  key={submission.id}
+                  className="contact-submissions__item"
+                >
+                    <a href={`mailto:${submission.email}`}>
+                    {submission.name}
+                    </a>
+                    : <span>{submission.topic}</span>
+                    <br />
+                    <time dateTime={submission.submitted_at}>
+                      {new Date(submission.submitted_at).toLocaleString()}
+                    </time>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>No contact submissions.</p>
+          )}
+        </div>
         </section>
       )}
-
-      <p>
-        <Link to="/admin/sentences">Manage sentences</Link>
-        | <Link to="/admin/words">Manage words</Link>
-      </p>
     </div>
   );
 }

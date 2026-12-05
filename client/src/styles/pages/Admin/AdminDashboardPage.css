@@ -31,6 +31,27 @@
 		flex-direction: column;
 		text-align: center;
 	}
+	
+	h2,
+	h3 {
+		margin: 0;
+	}
+	
+	.actions {
+		padding: 1rem;
+	}
+	
+	.contact-submissions__list {
+		list-style-position: inside;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		
+		li {
+			padding: 0.25rem 1rem;
+			background: var(--secondary-50);
+		}
+	}
 }
 
 @media (min-width: 768px) {
@@ -42,6 +63,11 @@
 		.data__container.landscape {
 			flex-direction: row;
 			align-items: center;
+		}
+		
+		.contact-submissions__list {
+			grid-template-columns: repeat(2, 1fr);
+			gap: 1rem;
 		}
 	}
 }
