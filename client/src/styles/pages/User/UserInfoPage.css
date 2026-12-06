@@ -1,11 +1,11 @@
 /* src/pages/UserInfoPage.css - deliberately plain; restyle to match the rest of the app. */
 .profile {
-  max-width: 36rem;
   margin: 2rem auto;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   padding: 1rem;
+  min-width: 80%;
 }
 
 .profile__header h1 {
@@ -18,13 +18,15 @@
 }
 
 .badges__container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: start;
   gap: 1rem;
   
   img {
-    max-width: 150px;
-    width: 100%;
+    width: 120px;
+    height: auto;
   }
 }
 
@@ -48,6 +50,7 @@ form .input-group {
     list-style-type: none;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 1rem;
     margin: 1rem 0 0;
     padding: 0;
@@ -89,9 +92,10 @@ form .input-group {
 
 .profile__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
-  margin: 0;
+  margin: 2rem 0 0;
+  text-align: center;
 }
 
 .profile__stats div {
@@ -119,4 +123,112 @@ form .input-group {
 .actions {
   display: flex;
   justify-content: space-evenly;
+}
+
+.activity__container {
+  --inactive: var(--neutral-200);
+  --active: var(--accent-400);
+  --active-border: var(--accent-800);
+  
+  .dark-theme & {
+    --inactive: var(--neutral-800);
+  }
+  
+  text-align: center;
+  
+  .title {
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--accent-400);
+  }
+  
+  .key {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    
+    div {
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      padding: 4px;
+      text-align: center;
+    }
+    
+    .inactive {
+      background: var(--inactive);
+      
+      .dark-theme & { color: var(--neutral-dark); }
+    }
+    .active {
+      background: var(--active);
+      border: 2px solid var(--active-border);
+      color: var(--neutral);
+    }
+    .future { 
+      background: var(--neutral); 
+      border: 1px dotted var(--neutral-400);
+      
+      .dark-theme & { color: var(--neutral-dark); }
+    }
+  }
+}
+
+.studycal__container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 2rem;
+  
+  .studycal__month {
+    background: var(--accent-50);
+    padding: 0.5rem 1rem;
+  }
+  
+  .studycal__month-name {
+    border: none;
+    margin: 0;
+    text-align: center;
+    .dark-theme & { color: var(--accent-700); }
+  }
+  
+  .studycal__month-blocks {
+    display: grid;
+    /* grid-auto-flow: column; */
+    /* grid-template-columns: repeat(4, 1fr); */
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  
+  .day-block {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    background: var(--inactive);
+    
+    &.active {
+      background: var(--active);
+      border: 2px solid var(--active-border);
+    }
+    
+    &.future {
+      background: var(--neutral);
+      border: 1px dotted var(--neutral-400);
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .studycal__container {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .studycal__container {
+    grid-template-columns: repeat(6, 1fr);
+  }
 }

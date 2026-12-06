@@ -1,8 +1,11 @@
 // src/pages/UserInfoPage.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+
+import Moment from "react-moment";
+
 import "../../styles/pages/User/UserInfoPage.css";
 
 const number = new Intl.NumberFormat();
@@ -12,54 +15,10 @@ export default function UserInfoPage() {
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState("");
 
-  const [learningLimit, setLearningLimit] = useState("");
-  const [savingLimit, setSavingLimit] = useState(false);
-  const [limitError, setLimitError] = useState("");
-  const [limitSaved, setLimitSaved] = useState(false);
-
-  useEffect(() => {
-    if (user) setLearningLimit(String(user.learningLimit ?? 20));
-  }, [user]);
-
   // Pick up anything that changed since the page was last loaded (e.g. after a review session).
   useEffect(() => {
     refresh().catch(() => {}); // keep showing the data we already have if this fails
   }, [refresh]);
-
-  async function saveLearningLimit(event) {
-    event.preventDefault();
-    setLimitError("");
-    setLimitSaved(false);
-
-    const value = Number(learningLimit);
-    if (!Number.isInteger(value) || value < 1 || value > 200) {
-      setLimitError("Enter a whole number between 1 and 200.");
-      return;
-    }
-
-    setSavingLimit(true);
-
-    try {
-      const response = await fetch("/api/user/learning-limit", {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ learningLimit: value }),
-      });
-
-      if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.error || "Could not update learning limit");
-      }
-
-      await refresh();
-      setLimitSaved(true);
-    } catch (error) {
-      setLimitError(error.message);
-    } finally {
-      setSavingLimit(false);
-    }
-  }
 
   if (!user || !stats) return null; // <ProtectedRoute> makes sure we're signed in
 
@@ -67,11 +26,96 @@ export default function UserInfoPage() {
   const percent = atMaxLevel
     ? 100
     : Math.min(100, (user.xpIntoLevel / user.xpForNext) * 100);
+
   const memberSince = new Date(user.createdAt).toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
+
+  const lastLogin = new Date(user.lastLogin).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  const activity = useMemo(() => {
+    const entries =
+      stats?.activity ?? stats?.reviewActivity ?? stats?.activityCalendar ?? [];
+
+    const counts = new Map();
+
+    for (const entry of entries) {
+      const date = String(
+        entry.date ?? entry.reviewDate ?? entry.day ?? "",
+      ).slice(0, 10);
+
+      if (!date) continue;
+
+      counts.set(
+        date,
+        (counts.get(date) ?? 0) +
+          Number(entry.count ?? entry.cards ?? entry.total ?? 1),
+      );
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const year = today.getFullYear();
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+
+    const days = [];
+
+    for (
+      const date = new Date(start);
+      date <= end;
+      date.setDate(date.getDate() + 1)
+    ) {
+      const dateKey = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+      ].join("-");
+
+      const count = counts.get(dateKey) ?? 0;
+      const isFuture = date > today;
+
+      days.push({
+        key: dateKey,
+        date: new Date(date),
+        count,
+        isFuture,
+      });
+    }
+
+    return days;
+  }, [stats]);
+
+  const activityByMonth = useMemo(() => {
+    const months = new Map();
+
+    for (const entry of activity) {
+      const monthKey = `${entry.date.getFullYear()}-${entry.date.getMonth()}`;
+
+      if (!months.has(monthKey)) {
+        months.set(monthKey, {
+          key: monthKey,
+          name: entry.date.toLocaleDateString(undefined, {
+            month: "long",
+          }),
+          days: [],
+        });
+      }
+
+      months.get(monthKey).days.push(entry);
+    }
+
+    return [...months.values()];
+  }, [activity]);
+
+  if (!user || !stats) return null;
 
   async function resetStats() {
     const confirmed = window.confirm(
@@ -106,97 +150,139 @@ export default function UserInfoPage() {
       <header className="profile__header">
         <h1>{user.username}</h1>
         <p>
-          {user.email} · Member since {memberSince}
+          {user.email} · Member since {memberSince} (last login: {lastLogin})
         </p>
         {user.role === "admin" ? <Link to="/admin">Admin Dashboard</Link> : ""}
       </header>
-      <div className="badges__container">
-        <img src="assets/Badges/L1_badge Common.png" width={150} />
-        {user.level >= 5 ? <img src="assets/Badges/L5_badge Comet.png" width={150} /> : <></>}
-        {user.level >= 10 ? <img src="assets/Badges/L10_badge BubbleEye.png" width={150} /> : <></>}
+      <div className="row justify-content-center justify-content-lg-evenly">
+        <div className="badges__container col-md-6 col-lg-4">
+          <img src="assets/Badges/L1_badge Common.png" width={150} />
+          {user.level >= 5 ? (
+            <img src="assets/Badges/L5_badge Comet.png" width={150} />
+          ) : (
+            <></>
+          )}
+          {user.level >= 10 ? (
+            <img src="assets/Badges/L10_badge BubbleEye.png" width={150} />
+          ) : (
+            <></>
+          )}
+        </div>
+        <div className="col col-lg-4 stats__container">
+          <div className="profile__level">
+            <p className="profile__level-number">Level {user.level}</p>
+            <div
+              className="xp-bar"
+              role="progressbar"
+              aria-label="Progress to next level"
+              aria-valuemin={0}
+              aria-valuemax={atMaxLevel ? 1 : user.xpForNext}
+              aria-valuenow={atMaxLevel ? 1 : user.xpIntoLevel}
+            >
+              <div className="xp-bar__fill" style={{ width: `${percent}%` }} />
+            </div>
+            <p className="profile__xp">
+              {atMaxLevel
+                ? `Max level reached · ${number.format(user.xp)} XP`
+                : `${number.format(user.xpIntoLevel)} / ${number.format(user.xpForNext)} XP to level ${user.level + 1}`}
+            </p>
+            <ul className="nav">
+              <li>
+                <Link to="/progress" className="tab-button">
+                  View Progress by Word or Kanji
+                  <ChevronRight />{" "}
+                </Link>
+              </li>
+              <li>
+                <Link to="/lists" className="tab-button">
+                  Custom Lists
+                  <ChevronRight />{" "}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <dl className="profile__stats">
+            <div>
+              <dt>Words Seen</dt>
+              <dd>{number.format(stats.wordsIntroduced)}</dd>
+            </div>
+            <div>
+              <dt>Words Mastered</dt>
+              <dd>{number.format(stats.wordsMastered)}</dd>
+            </div>
+            <div>
+              <dt>Cards Reviewed</dt>
+              <dd>{number.format(stats.cardsSeen)}</dd>
+            </div>
+            <div>
+              <dt>Accuracy</dt>
+              <dd>
+                {stats.accuracy === null
+                  ? "—"
+                  : `${Math.round(stats.accuracy * 100)}%`}
+              </dd>
+            </div>
+          </dl>
+        </div>
       </div>
-      <div className="profile__level">
-        <p className="profile__level-number">Level {user.level}</p>
+      <div className="activity__container">
+        <h3 className="title">Activity</h3>
+        <small className="mobile">
+          Dates and review count visible on hover on desktop
+        </small>
+        <div className="key">
+          <div className="inactive">No activity</div>
+          <div className="active">Activity</div>
+          <div className="future">Future date</div>
+        </div>
         <div
-          className="xp-bar"
-          role="progressbar"
-          aria-label="Progress to next level"
-          aria-valuemin={0}
-          aria-valuemax={atMaxLevel ? 1 : user.xpForNext}
-          aria-valuenow={atMaxLevel ? 1 : user.xpIntoLevel}
+          className="studycal__container"
+          aria-label={`Review activity for ${new Date().getFullYear()}`}
         >
-          <div className="xp-bar__fill" style={{ width: `${percent}%` }} />
+          {activityByMonth.map((month) => (
+            <div key={month.key} className="studycal__month" title={month.name}>
+              <h3 className="studycal__month-name">{month.name}</h3>
+
+              <div className="studycal__month-blocks">
+                {month.days.map((entry) => (
+                  <div
+                    key={entry.key}
+                    className={
+                      entry.isFuture
+                        ? "day-block future"
+                        : entry.count > 0
+                          ? "day-block active"
+                          : "day-block inactive"
+                    }
+                    title={
+                      entry.isFuture
+                        ? `${entry.date.toLocaleDateString()} — Future date`
+                        : entry.count === 0
+                          ? `${entry.date.toLocaleDateString()} — No activity`
+                          : `${entry.date.toLocaleDateString()} — ${entry.count} review${entry.count === 1 ? "" : "s"}`
+                    }
+                    aria-label={
+                      entry.isFuture
+                        ? `${entry.date.toLocaleDateString()}, future date`
+                        : entry.count === 0
+                          ? `${entry.date.toLocaleDateString()}, no activity`
+                          : `${entry.date.toLocaleDateString()}, ${entry.count} reviews`
+                    }
+                  >
+                    <span className="sr-only">
+                      <Moment format="MMMM D, YYYY">{entry.date}</Moment>
+                      {entry.isFuture
+                        ? ": Future date"
+                        : `: ${entry.count} reviews`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-        <p className="profile__xp">
-          {atMaxLevel
-            ? `Max level reached · ${number.format(user.xp)} XP`
-            : `${number.format(user.xpIntoLevel)} / ${number.format(user.xpForNext)} XP to level ${user.level + 1}`}
-        </p>
-        <ul className="nav">
-          <li>
-            <Link to="/progress" className="tab-button">
-              View Progress by Word or Kanji
-              <ChevronRight />{" "}
-            </Link>
-          </li>
-          <li>
-            <Link to="/lists" className="tab-button">
-              Custom Lists
-              <ChevronRight />{" "}
-            </Link>
-          </li>
-        </ul>
       </div>
-
-      <dl className="profile__stats">
-        <div>
-          <dt>Words seen</dt>
-          <dd>{number.format(stats.wordsIntroduced)}</dd>
-        </div>
-        <div>
-          <dt>Words mastered</dt>
-          <dd>{number.format(stats.wordsMastered)}</dd>
-        </div>
-        <div>
-          <dt>Cards reviewed</dt>
-          <dd>{number.format(stats.cardsSeen)}</dd>
-        </div>
-        <div>
-          <dt>Accuracy</dt>
-          <dd>
-            {stats.accuracy === null
-              ? "—"
-              : `${Math.round(stats.accuracy * 100)}%`}
-          </dd>
-        </div>
-      </dl>
-			{/* removing temporarily while I test */}
-			{/* <form onSubmit={saveLearningLimit}>
-				<div className="input-group">
-						<label htmlFor="learning-limit">Learning Limit</label>
-						<input
-							id="learning-limit"
-							type="number"
-							min="1"
-							max="200"
-							step="1"
-							value={learningLimit}
-							onChange={(event) => {
-								setLearningLimit(event.target.value);
-								setLimitSaved(false);
-								setLimitError("");
-							}}
-							required
-						/>
-
-						<button type="submit" disabled={savingLimit}>
-							{savingLimit ? "Saving..." : "Save"}
-						</button>
-					</div>
-					<small>How many words at the 0-1 (unknown/learning) levels would you like to have active? If you reach this number, you will no longer see new words until at least one word has moved to level 2 (practicing). The default is <em>20</em>, allowed range is 1-200.</small>
-          {limitSaved && <p role="status">Learning limit saved.</p>}
-          {limitError && <p role="alert">{limitError}</p>}
-        </form> */}
       <div className="actions">
         <button
           type="button"

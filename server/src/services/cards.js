@@ -106,7 +106,7 @@ async function weakest(userId, n, excludeJustSeen) {
 
 export async function getNextCard(userId) {
   const [[user]] = await pool.query(
-    `SELECT cards_seen, last_intro_count, learning_limit, session_cards_seen
+    `SELECT cards_seen, last_intro_count, session_cards_seen
      FROM users
      WHERE id = ?`,
     [userId]
@@ -153,7 +153,7 @@ export async function getNextCard(userId) {
         [userId]
       );
 
-      wantIntro = num(c) < num(user.learning_limit);
+      wantIntro = num(c) < num(20); // learning_limit
     }
 
     if (wantIntro) {
@@ -230,6 +230,17 @@ export async function submitAnswer(userId, { wordId, sentenceId, guess }) {
        WHERE id = ?`,
       [cardsSeen, xp, userLevel.level, userId]
     );
+    
+    await conn.query(
+      `INSERT INTO user_daily_activity
+       (user_id, activity_date, cards_seen, cards_correct)
+       VALUES (?, CURRENT_DATE(), 1, ?)
+       ON DUPLICATE KEY UPDATE
+         cards_seen = cards_seen + 1,
+         cards_correct = cards_correct + VALUES(cards_correct)`,
+      [userId, correct ? 1 : 0]
+    );
+    
     const [review] = await conn.query(
       `INSERT INTO reviews (user_id, word_id, sentence_id, card_number, guess, correct, level_before, level_after, xp_awarded)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,

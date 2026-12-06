@@ -17,6 +17,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hot-toast": "^2.6.1",
+    "react-moment": "^2.0.2",
     "react-router": "^8.5.0",
     "wanakana": "^5.3.1"
   },

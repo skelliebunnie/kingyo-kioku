@@ -12,7 +12,7 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const [[u]] = await pool.query(
-      'SELECT id, username, email, xp, level, cards_seen, role, learning_limit, created_at FROM users WHERE id = ?',
+      'SELECT id, username, email, xp, level, cards_seen, role, last_login created_at FROM users WHERE id = ?',
       [req.userId]
     );
     if (!u) throw new HttpError(401, 'User not found');
@@ -25,6 +25,18 @@ router.get(
       'SELECT COUNT(*) AS total, COALESCE(SUM(correct), 0) AS correct FROM reviews WHERE user_id = ?',
       [req.userId]
     );
+    
+    const [activityRows] = await pool.query(
+      `SELECT
+         DATE_FORMAT(activity_date, '%Y-%m-%d') AS date,
+         cards_seen AS count,
+         cards_correct AS correct
+       FROM user_daily_activity
+       WHERE user_id = ?
+         AND activity_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 364 DAY)
+       ORDER BY activity_date ASC`,
+      [req.userId]
+    );
 
     const { level, xpIntoLevel, xpForNext } = levelFromXp(num(u.xp));
     const total = num(rev.total);
@@ -34,9 +46,9 @@ router.get(
         username: u.username,
         email: u.email,
         createdAt: u.created_at,
+        lastLogin: u.last_login,
         xp: num(u.xp),
         role: u.role,
-        learningLimit: num(u.learning_limit),
         level,
         xpIntoLevel,
         xpForNext,
@@ -48,26 +60,13 @@ router.get(
         totalReviews: total,
         correctReviews: num(rev.correct),
         accuracy: total ? num(rev.correct) / total : null,
+        activity: activityRows.map((row) => ({
+          date: row.date,
+          count: num(row.count),
+          correct: num(row.correct),
+        })),
       },
     });
-  })
-);
-
-router.patch(
-  '/learning-limit',
-  asyncHandler(async (req, res) => {
-    const learningLimit = Number(req.body?.learningLimit);
-
-    if (!Number.isInteger(learningLimit) || learningLimit < 1 || learningLimit > 200) {
-      throw new HttpError(400, 'Learning limit must be between 1 and 200');
-    }
-
-    await pool.query(
-      'UPDATE users SET learning_limit = ? WHERE id = ?',
-      [learningLimit, req.userId]
-    );
-
-    res.json({ learningLimit });
   })
 );
 

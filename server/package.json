@@ -28,6 +28,6 @@
     "nodemon@1.19.4": true
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.11"
   }
 }

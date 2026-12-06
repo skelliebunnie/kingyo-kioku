@@ -58,7 +58,7 @@ const Navbar = () => {
           </Link>
         </div>
         {user ? (
-          <nav className="site-nav">
+          <>
             <div className="study">
               <Link to="/study" role="menuitem" className="icon-link">
                 <NotebookText /> Study
@@ -97,7 +97,7 @@ const Navbar = () => {
                 </button>
               </div>
             </details>
-          </nav>
+          </>
         ) : (
           <Link to="/login" className="icon-link">
             <LogIn /> Log in

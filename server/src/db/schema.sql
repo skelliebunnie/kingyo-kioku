@@ -24,6 +24,19 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Per-user daily study totals. This history is intentionally retained when
+-- /reset-stats is used.
+CREATE TABLE IF NOT EXISTS user_daily_activity (
+  user_id       INT UNSIGNED NOT NULL,
+  activity_date DATE NOT NULL,
+  cards_seen    INT UNSIGNED NOT NULL DEFAULT 0,
+  cards_correct INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, activity_date),
+  KEY idx_user_daily_activity_date (activity_date),
+  CONSTRAINT fk_uda_user
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- Vocabulary. Binary collation on the Japanese columns so hiragana,
 -- katakana and kanji are compared exactly (no accent/kana folding).
 CREATE TABLE IF NOT EXISTS words (

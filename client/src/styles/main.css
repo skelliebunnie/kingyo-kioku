@@ -113,6 +113,10 @@ svg.lucide {
   display: inline-block;
 }
 
+.sr-only {
+  visibility: hidden;
+}
+
 button,
 a.button {
   cursor: pointer;
@@ -244,10 +248,10 @@ a.button {
     padding: 1rem;
   }
 
-  .container {
+  /* .container {
     max-width: 60%;
     margin: 0 auto;
-  }
+  } */
 }
 
 .borderless { border: 0 !important; }
