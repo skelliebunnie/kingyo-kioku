@@ -33,36 +33,36 @@ router.get(
 router.post(
   "/answer",
   asyncHandler(async (req, res) => {
-    const { wordId, sentenceId, guess, correct, timezone } = req.body ?? {};
+    const { wordId, sentenceId, guess, timezone } = req.body ?? {};
 
     if (
       !Number.isInteger(wordId) ||
       !Number.isInteger(sentenceId)
     ) {
-      throw new HttpError(
-        400,
-        "wordId and sentenceId are required"
-      );
+      throw new HttpError(400, "wordId and sentenceId are required");
     }
 
     if (
       typeof guess !== "string" ||
-      guess.trim() === "" ||
       guess.length > 100
     ) {
       throw new HttpError(
         400,
-        "guess must be a non-empty string of at most 100 characters"
+        "guess must be a string of at most 100 characters"
       );
     }
 
     if (
-      correct !== undefined &&
-      typeof correct !== "boolean"
+      timezone !== undefined &&
+      (
+        typeof timezone !== "string" ||
+        timezone.length === 0 ||
+        timezone.length > 100
+      )
     ) {
       throw new HttpError(
         400,
-        "correct must be a boolean"
+        "timezone must be a valid timezone string"
       );
     }
 
@@ -71,8 +71,7 @@ router.post(
         wordId,
         sentenceId,
         guess,
-        correct,
-        timezone
+        timezone,
       })
     );
   })

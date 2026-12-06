@@ -111,7 +111,7 @@ router.post(
 );
 
 router.post(
-  '/session/start',
+  "/session/start",
   asyncHandler(async (req, res) => {
     await pool.query(
       `UPDATE users
@@ -121,7 +121,7 @@ router.post(
       [req.userId]
     );
 
-    res.json({ sessionCardsSeen: 0 });
+    res.json({ started: true });
   })
 );
 

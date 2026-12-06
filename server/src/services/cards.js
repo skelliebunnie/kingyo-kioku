@@ -211,7 +211,7 @@ export function dateInTimezone(timezone) {
   }
 }
 
-export async function submitAnswer(userId, { wordId, sentenceId, guess }) {
+export async function submitAnswer(userId, { wordId, sentenceId, guess, timezone }) {
   const conn = await pool.getConnection();
   let result;
   try {
