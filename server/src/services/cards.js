@@ -178,6 +178,39 @@ export async function getNextCard(userId) {
   return row ? buildCard(userId, row) : null;
 }
 
+export function dateInTimezone(timezone) {
+  const safeTimezone =
+    typeof timezone === "string" &&
+    timezone.length > 0 &&
+    timezone.length <= 100
+      ? timezone
+      : "UTC";
+
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: safeTimezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+
+    const values = Object.fromEntries(
+      parts
+        .filter((part) => part.type !== "literal")
+        .map((part) => [part.type, part.value])
+    );
+
+    return `${values.year}-${values.month}-${values.day}`;
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  }
+}
+
 export async function submitAnswer(userId, { wordId, sentenceId, guess }) {
   const conn = await pool.getConnection();
   let result;
@@ -231,14 +264,17 @@ export async function submitAnswer(userId, { wordId, sentenceId, guess }) {
       [cardsSeen, xp, userLevel.level, userId]
     );
     
+    const activityDate = dateInTimezone(timezone);
+
     await conn.query(
       `INSERT INTO user_daily_activity
        (user_id, activity_date, cards_seen, cards_correct)
-       VALUES (?, CURRENT_DATE(), 1, ?)
+       VALUES (?, ?, 1, ?)
        ON DUPLICATE KEY UPDATE
          cards_seen = cards_seen + 1,
-         cards_correct = cards_correct + VALUES(cards_correct)`,
-      [userId, correct ? 1 : 0]
+         cards_correct =
+           cards_correct + VALUES(cards_correct)`,
+      [userId, activityDate, correct ? 1 : 0]
     );
     
     const [review] = await conn.query(

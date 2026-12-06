@@ -20,3 +20,8 @@ export function formatDate(value) {
     dateStyle: "medium",
   }).format(date);
 }
+
+export function parseActivityDate(value) {
+  const [year, month, day] = String(value).slice(0, 10).split("-").map(Number);
+  return new Date(year, month - 1, day);
+}

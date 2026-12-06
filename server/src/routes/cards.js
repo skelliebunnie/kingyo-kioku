@@ -33,7 +33,7 @@ router.get(
 router.post(
   "/answer",
   asyncHandler(async (req, res) => {
-    const { wordId, sentenceId, guess, correct } = req.body ?? {};
+    const { wordId, sentenceId, guess, correct, timezone } = req.body ?? {};
 
     if (
       !Number.isInteger(wordId) ||
@@ -72,6 +72,7 @@ router.post(
         sentenceId,
         guess,
         correct,
+        timezone
       })
     );
   })

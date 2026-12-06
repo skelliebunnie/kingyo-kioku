@@ -47,17 +47,11 @@ function clearRecentAnswers(userId) {
 
 const addRecent = (prev, entry) =>
   [entry, ...prev.filter((e) => e.id !== entry.id)].slice(0, MAX_RECENT);
-// History from the server is older than anything answered since the page opened: append it, skipping duplicates.
-const mergeRecent = (prev, fromServer) =>
-  [
-    ...prev,
-    ...fromServer.filter((s) => !prev.some((p) => p.id === s.id)),
-  ].slice(0, MAX_RECENT);
 
 // Answers worth stopping for open their details automatically: misses (so the right reading
 // gets seen) and level-ups. Everything else just joins the bar; click a word to see its details.
 // OG: !entry.correct || entry.leveledUp
-const shouldAutoOpen = (entry) => false;
+const shouldAutoOpen = () => false;
 
 export default function StudyPage() {
   const { user: authUser, refresh } = useAuth();
@@ -78,6 +72,8 @@ export default function StudyPage() {
   const [totalXP, setTotalXP] = useState(null); // XP/level as of the latest answer
 
   const WordListSelectorRef = useRef(null);
+  
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   // XP bar: the signed-in user's progress at load, then whatever the server reports after each answer.
   const userXP =
@@ -151,19 +147,6 @@ export default function StudyPage() {
     };
   }, [showLists]);
 
-  // Fill the recent-answers bar from history so it survives reloads and navigating away.
-  // 2026.11.29 removed this to use localStorage, so new sessions are "fresh starts"
-  // useEffect(() => {
-  //   let cancelled = false;
-  //     api
-  //       .get("/cards/recent", { params: { limit: MAX_RECENT } })
-  //       .then(({ data }) => !cancelled && setRecent((prev) => mergeRecent(prev, data.recent)))
-  //       .catch(() => {}); // the bar is a nicety; ignore failures
-  //     return () => {
-  //       cancelled = true;
-  //     };
-  // }, [session.answered]);
-
   // Make sure the signed-in user's XP isn't left over from earlier in the visit.
   useEffect(() => {
     refresh().catch(() => {});
@@ -215,6 +198,7 @@ export default function StudyPage() {
         wordId: card.wordId,
         sentenceId: card.sentenceId,
         guess: text,
+        timezone,
       });
       const { result, user } = data;
       const entry = {

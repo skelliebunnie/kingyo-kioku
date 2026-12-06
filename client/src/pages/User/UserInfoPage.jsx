@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 import Moment from "react-moment";
+import {parseActivityDate} from "../../utils/utilities";
 
 import "../../styles/pages/User/UserInfoPage.css";
 
@@ -41,30 +42,44 @@ export default function UserInfoPage() {
 
   const activity = useMemo(() => {
     const entries =
-      stats?.activity ?? stats?.reviewActivity ?? stats?.activityCalendar ?? [];
+      stats?.activity ??
+      stats?.reviewActivity ??
+      stats?.activityCalendar ??
+      [];
 
     const counts = new Map();
 
     for (const entry of entries) {
-      const date = String(
-        entry.date ?? entry.reviewDate ?? entry.day ?? "",
-      ).slice(0, 10);
+      const rawDate =
+        entry.date ??
+        entry.reviewDate ??
+        entry.day;
 
-      if (!date) continue;
+      if (!rawDate) continue;
+
+      const date = parseActivityDate(rawDate);
+      if (Number.isNaN(date.getTime())) continue;
+
+      const dateKey = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+      ].join("-");
 
       counts.set(
-        date,
-        (counts.get(date) ?? 0) +
+        dateKey,
+        (counts.get(dateKey) ?? 0) +
           Number(entry.count ?? entry.cards ?? entry.total ?? 1),
       );
     }
 
+    // The user's browser determines the current year and current date.
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const year = today.getFullYear();
-    const start = new Date(year, 0, 1);
-    const end = new Date(year, 11, 31);
+    const start = parseActivityDate(`${year}-01-01`);
+    const end = parseActivityDate(`${year}-12-31`);
 
     const days = [];
 
