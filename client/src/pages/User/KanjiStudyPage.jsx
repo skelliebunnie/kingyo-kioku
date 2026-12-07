@@ -57,7 +57,7 @@ export default function StudyPage() {
   const { user: authUser, refresh } = useAuth();
 
   const { showTranslation } = useSettings();
-  const [ answerShown, setAnswerShown ] = useState(false);
+  const [ showTranslationOnce, setShowTranslationOnce ] = useState(false);
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "empty" | "error"
   const [emptyReason, setEmptyReason] = useState(null);
   const [card, setCard] = useState(null);
@@ -184,13 +184,13 @@ export default function StudyPage() {
     );
   }
   
-  function showAnswer() {
-    setAnswerShown(true);
+  function toggleTranslationOnce() {
+    setShowTranslationOnce((showTranslationOnce) => !showTranslationOnce);
   }
 
   async function submitAnswer(text) {
     if (submitting) return;
-    setAnswerShown(false);
+    setShowTranslationOnce(false);
     setSubmitting(true);
     setError("");
     try {
@@ -346,7 +346,7 @@ export default function StudyPage() {
           level={card.level}
           jlpt={card.jlpt}
         />
-        {(showTranslation || answerShown) && card.translation && (
+        {(showTranslation || showTranslationOnce) && card.translation && (
           <p className="flash__translation">{card.translation}</p>
         )}
 
@@ -382,6 +382,14 @@ export default function StudyPage() {
               </button>
               <button
                 type="button"
+                className="button button__alert"
+                onClick={() => toggleTranslationOnce()}
+                disabled={submitting}
+              >
+                Show Translation
+              </button>
+              <button
+                type="button"
                 className="button button__warn"
                 onClick={() => submitAnswer(GIVE_UP)}
                 disabled={submitting}
@@ -403,7 +411,7 @@ export default function StudyPage() {
             <button
               type="button"
               className="button button__alert"
-              onClick={() => showAnswer()}
+              onClick={() => toggleTranslationOnce()}
               disabled={submitting}
             >
               Show Answer

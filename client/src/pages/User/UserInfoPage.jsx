@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 import Moment from "react-moment";
-import {parseActivityDate} from "../../utils/utilities";
+import { formatDate, parseActivityDate } from "../../utils/utilities";
 
 import "../../styles/pages/User/UserInfoPage.css";
 
@@ -28,17 +28,17 @@ export default function UserInfoPage() {
     ? 100
     : Math.min(100, (user.xpIntoLevel / user.xpForNext) * 100);
 
-  const memberSince = new Date(user.createdAt).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const memberSince = formatDate(
+    user.createdAt ??
+    user.created_at
+  );
 
-  const lastLogin = new Date(user.lastLogin).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const lastLogin = formatDate(
+    user.lastLogin ??
+    user.last_login ??
+    user.updatedAt ??
+    user.updated_at
+  );
 
   const activity = useMemo(() => {
     const entries =

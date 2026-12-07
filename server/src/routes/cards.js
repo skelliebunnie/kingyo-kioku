@@ -10,6 +10,21 @@ const router = Router();
 router.use(requireAuth);
 router.use(requireAdmin);
 
+router.post(
+  "/session/start",
+  asyncHandler(async (req, res) => {
+    await pool.query(
+      `UPDATE users
+       SET session_cards_seen = 0,
+           session_started_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [req.userId]
+    );
+
+    res.json({ started: true });
+  })
+);
+
 // Next card, or { card: null, reason } when there is nothing to show.
 router.get(
   '/next',

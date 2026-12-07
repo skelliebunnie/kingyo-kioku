@@ -66,6 +66,13 @@ router.post(
     ]);
     const ok = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH);
     if (!user || !ok) throw new HttpError(401, 'Incorrect username/email or password');
+    
+    await pool.query(
+      `UPDATE users
+       SET last_login = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [user.id]
+    );
 
     setAuthCookie(res, user.id);
     res.json({ user: { id: user.id, username: user.username } });

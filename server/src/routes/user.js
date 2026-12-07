@@ -12,7 +12,7 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const [[u]] = await pool.query(
-      'SELECT id, username, email, xp, level, cards_seen, role, last_login created_at FROM users WHERE id = ?',
+      'SELECT id, username, email, xp, level, cards_seen, role, last_login, created_at FROM users WHERE id = ?',
       [req.userId]
     );
     if (!u) throw new HttpError(401, 'User not found');
@@ -46,7 +46,7 @@ router.get(
         username: u.username,
         email: u.email,
         createdAt: u.created_at,
-        lastLogin: u.last_login,
+        lastLogin: u.last_login ?? u.updated_at,
         xp: num(u.xp),
         role: u.role,
         level,
@@ -107,21 +107,6 @@ router.post(
     } finally {
       conn.release();
     }
-  })
-);
-
-router.post(
-  "/session/start",
-  asyncHandler(async (req, res) => {
-    await pool.query(
-      `UPDATE users
-       SET session_cards_seen = 0,
-           session_started_at = CURRENT_TIMESTAMP
-       WHERE id = ?`,
-      [req.userId]
-    );
-
-    res.json({ started: true });
   })
 );
 

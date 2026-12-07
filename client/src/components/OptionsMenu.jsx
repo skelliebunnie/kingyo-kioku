@@ -81,7 +81,7 @@ export default function OptionsMenu({ floating = false, align = "right", mobile 
           </label>
           <label className="options__choice">
             <input type="checkbox" checked={showTranslation} onChange={(e) => setShowTranslation(e.target.checked)} />
-            Show English sentence
+            Always show English sentence
           </label>
         </div>
       )}
