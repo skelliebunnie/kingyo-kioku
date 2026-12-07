@@ -1,5 +1,5 @@
 .admin-list-wrapper {
-	width: 80%;
+	width: 95%;
 	margin: 0 auto;
 	padding: 1rem;
 	
@@ -23,7 +23,7 @@
 		
 		.block {
 			display: grid;
-			grid-template-columns: 1fr 0.75fr 0.35fr;
+			grid-template-columns: 1fr;
 			background-color: var(--accent-50);
 			border-radius: 8px;
 			padding: 1rem 2rem;
@@ -48,7 +48,6 @@
 		}
 		
 		.word-sentences {
-			grid-column: 1 / 4;
 			background: var(--primary-50);
 			border-radius: 8px;
 			
@@ -122,6 +121,16 @@
 		gap: 1rem;
 		justify-content: start;
 		align-items: center;
+	}
+}
+
+@media (min-width: 1024px) {
+	.admin-list-wrapper .list .block {
+		grid-template-columns: 1fr 0.75fr 0.35fr;
+	}
+	
+	.admin-list-wrapper .list .word-sentences {
+		grid-column: 1 / 4;
 	}
 }
 

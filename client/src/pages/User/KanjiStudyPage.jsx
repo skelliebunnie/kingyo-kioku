@@ -386,7 +386,7 @@ export default function StudyPage() {
                 onClick={() => toggleTranslationOnce()}
                 disabled={submitting}
               >
-                Show Translation
+                {showTranslationOnce ? "Hide Translation" : "Show Translation"}
               </button>
               <button
                 type="button"
